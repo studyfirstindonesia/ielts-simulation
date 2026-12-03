@@ -13,13 +13,19 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('name', 100);
+            $table->string('email', 255)->unique();
+            $table->string('phone', 20);
+            $table->string('password', 255)->nullable();
+            $table->enum('role', ['lead', 'customer', 'evaluator', 'admin', 'super_admin']);
+            $table->timestampTz('email_verified_at')->nullable();
+            $table->timestampTz('consented_at')->nullable();
             $table->rememberToken();
-            $table->timestamps();
+            $table->timestampsTz();
         });
+
+        DB::statement("ALTER TABLE users ADD CONSTRAINT users_password_rule_check CHECK (role = 'lead' OR password IS NOT NULL)");
+        DB::statement("ALTER TABLE users ADD CONSTRAINT users_consent_rule_check CHECK (role <> 'lead' OR consented_at IS NOT NULL)");
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
