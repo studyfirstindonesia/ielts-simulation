@@ -28,11 +28,23 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'phone' => fake()->numerify('08##########'),
-            'role' => 'customer',
+            'role' => 'student',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Indicate that the user is a consenting lead without login credentials.
+     */
+    public function lead(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'lead',
+            'password' => null,
+            'consented_at' => now(),
+        ]);
     }
 
     /**

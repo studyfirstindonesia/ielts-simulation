@@ -34,7 +34,7 @@ class UsersTable
                         'super_admin' => 'danger',
                         'admin' => 'warning',
                         'evaluator' => 'info',
-                        'customer' => 'success',
+                        'student' => 'success',
                         default => 'gray',
                     })
                     ->sortable(),
@@ -53,7 +53,7 @@ class UsersTable
                 SelectFilter::make('role')
                     ->options([
                         'lead' => 'Lead',
-                        'customer' => 'Customer',
+                        'student' => 'Student',
                         'evaluator' => 'Evaluator',
                         'admin' => 'Admin',
                         'super_admin' => 'Super Admin',
@@ -64,7 +64,9 @@ class UsersTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords()
+                        ->databaseTransaction(),
                 ]),
             ]);
     }

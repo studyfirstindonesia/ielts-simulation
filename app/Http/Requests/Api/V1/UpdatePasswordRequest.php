@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Api\V1;
 
+use App\Rules\PasswordByteLength;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -23,8 +24,8 @@ class UpdatePasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'current_password' => ['required', 'string', 'max:4096', 'current_password:sanctum'],
+            'password' => ['required', 'string', 'confirmed', Password::defaults(), new PasswordByteLength],
         ];
     }
 }

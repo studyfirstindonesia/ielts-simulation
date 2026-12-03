@@ -12,6 +12,35 @@ class AuthTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_registration_is_unavailable(): void
+    {
+        foreach (['/register', '/admin/register', '/api/v1/auth/register', '/api/v1/register'] as $path) {
+            $this->getJson($path)->assertNotFound();
+            $this->postJson($path, [
+                'name' => 'Self Registered User',
+                'email' => 'public@example.com',
+                'phone' => '081234567890',
+                'password' => 'secret1234',
+                'password_confirmation' => 'secret1234',
+                'role' => 'admin',
+            ])->assertNotFound();
+        }
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_login_does_not_register_unknown_users(): void
+    {
+        $this->postJson('/api/v1/auth/login', [
+            'email' => 'unknown@example.com',
+            'password' => 'secret1234',
+        ])->assertUnauthorized();
+
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
     public function test_user_can_login_with_valid_credentials(): void
     {
         $user = User::factory()->create([
@@ -44,7 +73,7 @@ class AuthTest extends TestCase
                         'id' => $user->id,
                         'email' => 'peserta@example.com',
                         'phone' => $user->phone,
-                        'role' => 'customer',
+                        'role' => 'student',
                     ],
                 ],
             ]);
@@ -73,12 +102,59 @@ class AuthTest extends TestCase
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
+    public function test_login_token_expires_after_one_hour_even_when_used(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create(['password' => 'secret1234']);
+        $expiresAt = now()->addHour();
+        $login = $this->postJson('/api/v1/auth/login', [
+            'email' => $user->email,
+            'password' => 'secret1234',
+        ])->assertOk()->assertJsonPath('data.expires_at', $expiresAt->toIso8601String());
+        $token = $login->json('data.token');
+
+        $this->assertTrue($user->tokens()->sole()->expires_at->equalTo($expiresAt));
+
+        $this->travel(59)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/user')->assertOk();
+
+        $this->travel(1)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/v1/user')->assertUnauthorized();
+    }
+
+    public function test_existing_tokens_without_explicit_expiry_also_expire_after_one_hour(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('existing-device')->plainTextToken;
+
+        $this->travel(61)->minutes();
+        $this->withToken($token)->getJson('/api/v1/user')->assertUnauthorized();
+    }
+
     public function test_login_validates_required_fields(): void
     {
         $response = $this->postJson('/api/v1/auth/login', []);
 
         $response->assertUnprocessable()
             ->assertJsonValidationErrors(['email', 'password']);
+    }
+
+    public function test_lead_without_password_cannot_login(): void
+    {
+        $lead = User::factory()->lead()->create();
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => $lead->email,
+            'password' => 'secret1234',
+        ])->assertUnauthorized()
+            ->assertJson([
+                'success' => false,
+                'message' => 'Invalid credentials.',
+            ]);
+
+        $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_unauthenticated_user_cannot_access_profile(): void
@@ -173,12 +249,14 @@ class AuthTest extends TestCase
 
     public function test_only_staff_roles_can_access_admin_panel(): void
     {
-        $customer = User::factory()->create(['role' => 'customer']);
+        $student = User::factory()->create(['role' => 'student']);
+        $lead = User::factory()->lead()->create();
         $admin = User::factory()->admin()->create();
         $superAdmin = User::factory()->superAdmin()->create();
         $evaluator = User::factory()->evaluator()->create();
 
-        $this->actingAs($customer)->get('/admin')->assertForbidden();
+        $this->actingAs($student)->get('/admin')->assertForbidden();
+        $this->actingAs($lead)->get('/admin')->assertForbidden();
         $this->actingAs($admin)->get('/admin')->assertOk();
         $this->actingAs($superAdmin)->get('/admin')->assertOk();
         $this->actingAs($evaluator)->get('/admin')->assertOk();
