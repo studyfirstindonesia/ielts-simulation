@@ -2,6 +2,8 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\Login;
+use App\Http\Middleware\EnsureLoginHasNotExpired;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,9 +29,17 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->brandName('IELTS Simulation Admin')
+            ->login(Login::class)
             ->colors([
                 'primary' => Color::Amber,
+            ])
+            ->navigationGroups([
+                'Keuangan & Akses',
+                'Manajemen Pengguna',
+                'Bank Soal & Konten',
+                'Penilaian',
+                'Operasional & Audit',
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
@@ -54,6 +64,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                EnsureLoginHasNotExpired::class,
+            ], isPersistent: true);
     }
 }
