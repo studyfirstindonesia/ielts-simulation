@@ -6,6 +6,7 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class UsersTable
@@ -23,6 +24,20 @@ class UsersTable
                     ->searchable()
                     ->sortable()
                     ->copyable(),
+                TextColumn::make('phone')
+                    ->label('No. HP')
+                    ->searchable(),
+                TextColumn::make('role')
+                    ->label('Role')
+                    ->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'super_admin' => 'danger',
+                        'admin' => 'warning',
+                        'evaluator' => 'info',
+                        'customer' => 'success',
+                        default => 'gray',
+                    })
+                    ->sortable(),
                 TextColumn::make('email_verified_at')
                     ->label('Terverifikasi')
                     ->dateTime('d M Y H:i')
@@ -35,7 +50,14 @@ class UsersTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                SelectFilter::make('role')
+                    ->options([
+                        'lead' => 'Lead',
+                        'customer' => 'Customer',
+                        'evaluator' => 'Evaluator',
+                        'admin' => 'Admin',
+                        'super_admin' => 'Super Admin',
+                    ]),
             ])
             ->recordActions([
                 EditAction::make(),

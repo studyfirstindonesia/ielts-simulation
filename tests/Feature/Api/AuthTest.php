@@ -32,7 +32,7 @@ class AuthTest extends TestCase
                 'data' => [
                     'token',
                     'token_type',
-                    'user' => ['id', 'name', 'email', 'email_verified_at', 'created_at', 'updated_at'],
+                    'user' => ['id', 'name', 'email', 'phone', 'role', 'email_verified_at', 'created_at', 'updated_at'],
                 ],
             ])
             ->assertJson([
@@ -43,6 +43,8 @@ class AuthTest extends TestCase
                     'user' => [
                         'id' => $user->id,
                         'email' => 'peserta@example.com',
+                        'phone' => $user->phone,
+                        'role' => 'customer',
                     ],
                 ],
             ]);
@@ -167,5 +169,18 @@ class AuthTest extends TestCase
 
         $response->assertUnprocessable()
             ->assertJsonValidationErrors(['current_password']);
+    }
+
+    public function test_only_staff_roles_can_access_admin_panel(): void
+    {
+        $customer = User::factory()->create(['role' => 'customer']);
+        $admin = User::factory()->admin()->create();
+        $superAdmin = User::factory()->superAdmin()->create();
+        $evaluator = User::factory()->evaluator()->create();
+
+        $this->actingAs($customer)->get('/admin')->assertForbidden();
+        $this->actingAs($admin)->get('/admin')->assertOk();
+        $this->actingAs($superAdmin)->get('/admin')->assertOk();
+        $this->actingAs($evaluator)->get('/admin')->assertOk();
     }
 }
