@@ -31,6 +31,8 @@ class UserFactory extends Factory
             'role' => 'student',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'phone' => fake()->numerify('08##########'),
+            'role' => 'customer',
             'remember_token' => Str::random(10),
         ];
     }
