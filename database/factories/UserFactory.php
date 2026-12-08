@@ -35,6 +35,11 @@ class UserFactory extends Factory
         ];
     }
 
+    public function role(string $role): static
+    {
+        return $this->state(fn () => ['role' => $role]);
+    }
+
     /**
      * Indicate that the user is a consenting lead without login credentials.
      */
