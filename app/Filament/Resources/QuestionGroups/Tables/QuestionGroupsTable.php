@@ -14,7 +14,7 @@ class QuestionGroupsTable
                 TextColumn::make('testSection.testVersion.title')->label('Tes')->searchable(),
                 TextColumn::make('passage.title')->label('Passage'),
                 TextColumn::make('order_no')->label('Urutan grup')->sortable(),
-                TextColumn::make('question_count')->label('Jumlah soal')->counts('questions'),
+                TextColumn::make('questions_count')->label('Jumlah soal')->counts('questions'),
             ]);
     }
 }
