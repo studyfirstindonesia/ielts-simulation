@@ -33,4 +33,14 @@ class QuestionFactory extends Factory
             'order_no' => 1,
         ];
     }
+
+    public function fill(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'type' => 'fill',
+            'body' => 'The author was born in _____.',
+            'options' => null,
+            'answer_key' => ['answers' => ['London', 'london']],
+        ]);
+    }
 }

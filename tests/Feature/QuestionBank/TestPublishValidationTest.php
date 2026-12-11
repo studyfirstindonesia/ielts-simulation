@@ -26,6 +26,21 @@ class TestPublishValidationTest extends TestCase
         $this->assertSame('published', $test->fresh()->status);
     }
 
+    public function test_complete_test_with_fill_questions_can_be_published(): void
+    {
+        $test = $this->completeTest();
+        self::firstQuestion($test->load('sections.questionGroups.questions'))->update([
+            'type' => 'fill',
+            'body' => 'The experiment took place in _____.',
+            'options' => null,
+            'answer_key' => ['answers' => ['1998', 'nineteen ninety-eight']],
+        ]);
+
+        $test->update(['status' => 'published']);
+
+        $this->assertSame('published', $test->fresh()->status);
+    }
+
     public function test_test_without_sections_cannot_be_published(): void
     {
         $test = TestVersion::factory()->create();
@@ -92,9 +107,25 @@ class TestPublishValidationTest extends TestCase
                 fn (TestVersion $t) => self::firstQuestion($t)->update(['answer_key' => null]),
                 'harus tepat satu',
             ],
-            'bukan pilihan ganda' => [
-                fn (TestVersion $t) => self::firstQuestion($t)->update(['type' => 'fill']),
-                'hanya soal pilihan ganda',
+            'fill tanpa kunci jawaban' => [
+                fn (TestVersion $t) => self::firstQuestion($t)->update([
+                    'type' => 'fill',
+                    'options' => null,
+                    'answer_key' => null,
+                ]),
+                'minimal satu kunci jawaban teks',
+            ],
+            'fill kunci jawaban kosong' => [
+                fn (TestVersion $t) => self::firstQuestion($t)->update([
+                    'type' => 'fill',
+                    'options' => null,
+                    'answer_key' => ['answers' => ['   ']],
+                ]),
+                'kunci jawaban teks tidak boleh kosong',
+            ],
+            'tipe soal belum didukung' => [
+                fn (TestVersion $t) => self::firstQuestion($t)->update(['type' => 'matching']),
+                'belum didukung',
             ],
         ];
     }
