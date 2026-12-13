@@ -1,0 +1,80 @@
+<?php
+
+namespace App\Services\Exam;
+
+use App\Models\Answer;
+use App\Models\Attempt;
+use App\Models\Question;
+use App\Models\ScoreConversion;
+use Illuminate\Support\Facades\DB;
+
+class ScoringService
+{
+    public function grade(Attempt $attempt): Attempt
+    {
+        if ($attempt->isSubmitted()) {
+            return $attempt; // idempotent
+        }
+
+        return DB::transaction(function () use ($attempt) {
+            $answers = $attempt->answers()->with('question')->get();
+
+            foreach ($answers as $answer) {
+                $question = $answer->question;
+
+                if ($question->type === 'mcq' && $question->answer_key) {
+                    $correct = $this->normalize($question->answer_key);
+                    $given = $this->normalize($answer->answer_text);
+
+                    $answer->is_correct = in_array($given, $correct, true);
+                    $answer->save();
+                }
+            }
+
+            // Hitung per section (sementara fokus reading)
+            foreach ($attempt->sections as $attemptSection) {
+                $section = $attemptSection->testSection;
+
+                $questionIds = $section->questionGroups
+                    ->flatMap->questions
+                    ->pluck('id');
+
+                $correctCount = $attempt->answers()
+                    ->whereIn('question_id', $questionIds)
+                    ->where('is_correct', true)
+                    ->count();
+
+                $attemptSection->raw_score = $correctCount;
+                $attemptSection->band_score = $this->toBand($section->skill, $correctCount);
+                $attemptSection->status = 'graded';
+                $attemptSection->submitted_at = now();
+                $attemptSection->save();
+            }
+
+            $attempt->status = 'graded';
+            $attempt->finished_at = now();
+            $attempt->overall_band = $attempt->sections->avg('band_score');
+            $attempt->save();
+
+            return $attempt->fresh(['sections', 'answers']);
+        });
+    }
+
+    private function normalize(mixed $value): array
+    {
+        if (is_array($value)) {
+            return array_map(fn ($v) => strtolower(trim((string) $v)), $value);
+        }
+
+        return [strtolower(trim((string) $value))];
+    }
+
+    private function toBand(string $skill, int $rawScore): ?float
+    {
+        $conversion = ScoreConversion::where('skill', $skill)
+            ->where('raw_score', $rawScore)
+            ->first();
+
+        return $conversion?->band_score;
+    }
+}

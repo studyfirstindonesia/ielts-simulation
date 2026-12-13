@@ -2,10 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\Attempt;
+use App\Policies\AttemptPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -51,5 +54,7 @@ class AppServiceProvider extends ServiceProvider
                 session()->put('auth.login_started_at', now()->timestamp);
             }
         });
+
+        Gate::policy(Attempt::class, AttemptPolicy::class);
     }
 }
