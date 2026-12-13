@@ -52,7 +52,7 @@ class AttemptService
         }
 
         $totalMinutes = $attempt->testVersion->sections->sum('duration_min');
-        $elapsed = now()->diffInSeconds($attempt->started_at);
+        $elapsed = $attempt->started_at->diffInSeconds(now());
         $remaining = ($totalMinutes * 60) - $elapsed;
 
         return max(0, (int) $remaining);

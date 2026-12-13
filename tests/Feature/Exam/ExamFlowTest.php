@@ -4,17 +4,15 @@ namespace Tests\Feature\Exam;
 
 use App\Models\Answer;
 use App\Models\Attempt;
-use App\Models\Question;
-use App\Models\QuestionGroup;
-use App\Models\TestSection;
-use App\Models\TestVersion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\BuildsQuestionBank;
 use Tests\TestCase;
 
 class ExamFlowTest extends TestCase
 {
+    use BuildsQuestionBank;
     use RefreshDatabase;
 
     public function test_student_can_complete_mini_test_flow(): void
@@ -22,33 +20,8 @@ class ExamFlowTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $test = TestVersion::create([
-            'title' => 'Mini Reading 01',
-            'kind' => 'mini',
-            'access' => 'free',
-            'status' => 'published',
-        ]);
-
-        $section = TestSection::create([
-            'test_version_id' => $test->id,
-            'skill' => 'reading',
-            'order_no' => 1,
-            'duration_min' => 20,
-        ]);
-
-        $group = QuestionGroup::create([
-            'test_section_id' => $section->id,
-            'instruction' => 'Read the text',
-            'order_no' => 1,
-        ]);
-
-        $question = Question::create([
-            'question_group_id' => $group->id,
-            'type' => 'mcq',
-            'body' => 'What is the main idea?',
-            'answer_key' => ['B'],
-            'order_no' => 1,
-        ]);
+        $test = $this->publishedTest();
+        $question = $test->sections->first()->questionGroups->first()->questions->first();
 
         // Start
         $start = $this->postJson('/api/v1/attempts', [
@@ -67,25 +40,21 @@ class ExamFlowTest extends TestCase
         $response = $this->postJson("/api/v1/attempts/{$attemptId}/submit");
 
         $response->assertOk()
-         ->assertJsonPath('data.status', 'graded');
+            ->assertJsonPath('data.status', 'graded')
+            ->assertJsonPath('data.sections.0.raw_score', 1);
 
         // Result
         $this->getJson("/api/v1/attempts/{$attemptId}/result")
-        ->assertOk()
-        ->assertJsonPath('data.status', 'graded');
-        }
+            ->assertOk()
+            ->assertJsonPath('data.status', 'graded');
+    }
 
     public function test_cannot_access_other_user_attempt(): void
     {
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
 
-        $test = TestVersion::create([
-            'title' => 'Mini Reading',
-            'kind' => 'mini',
-            'access' => 'free',
-            'status' => 'published',
-        ]);
+        $test = $this->publishedTest();
 
         $attempt = Attempt::create([
             'user_id' => $user1->id,
@@ -106,19 +75,7 @@ class ExamFlowTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $test = TestVersion::create([
-            'title' => 'Mini Reading Resume',
-            'kind' => 'mini',
-            'access' => 'free',
-            'status' => 'published',
-        ]);
-
-        TestSection::create([
-            'test_version_id' => $test->id,
-            'skill' => 'reading',
-            'order_no' => 1,
-            'duration_min' => 20,
-        ]);
+        $test = $this->publishedTest();
 
         // Start pertama
         $first = $this->postJson('/api/v1/attempts', [
@@ -127,7 +84,7 @@ class ExamFlowTest extends TestCase
 
         $attemptId = $first->json('data.id') ?? $first->json('id');
 
-        // Start lagi → harus resume (bukan create baru)
+        // Start lagi harus resume attempt yang sama.
         $second = $this->postJson('/api/v1/attempts', [
             'test_version_id' => $test->id,
         ])->assertOk();
@@ -145,33 +102,8 @@ class ExamFlowTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $test = TestVersion::create([
-            'title' => 'Mini Reading Upsert',
-            'kind' => 'mini',
-            'access' => 'free',
-            'status' => 'published',
-        ]);
-
-        $section = TestSection::create([
-            'test_version_id' => $test->id,
-            'skill' => 'reading',
-            'order_no' => 1,
-            'duration_min' => 20,
-        ]);
-
-        $group = QuestionGroup::create([
-            'test_section_id' => $section->id,
-            'instruction' => null,
-            'order_no' => 1,
-        ]);
-
-        $question = Question::create([
-            'question_group_id' => $group->id,
-            'type' => 'mcq',
-            'body' => 'Sample question?',
-            'answer_key' => ['A'],
-            'order_no' => 1,
-        ]);
+        $test = $this->publishedTest();
+        $question = $test->sections->first()->questionGroups->first()->questions->first();
 
         $start = $this->postJson('/api/v1/attempts', [
             'test_version_id' => $test->id,
@@ -195,38 +127,75 @@ class ExamFlowTest extends TestCase
         $this->assertEquals('B', Answer::where('attempt_id', $attemptId)->first()->answer_text);
     }
 
+    public function test_reading_detail_includes_passage_and_options_without_answer_keys(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $test = $this->publishedTest();
+        $group = $test->sections->first()->questionGroups->first();
+
+        $this->getJson("/api/v1/tests/{$test->id}")
+            ->assertOk()
+            ->assertJsonPath('data.sections.0.question_groups.0.passage.content', $group->passage->content)
+            ->assertJsonPath('data.sections.0.question_groups.0.questions.0.options.0.key', 'A')
+            ->assertJsonMissingPath('data.sections.0.question_groups.0.questions.0.answer_key');
+
+        $this->getJson('/api/v1/tests')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $test->id);
+    }
+
+    public function test_fill_answer_from_question_bank_is_graded(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $test = $this->completeTest();
+        $question = $test->sections->first()->questionGroups->first()->questions->first();
+        $question->update([
+            'type' => 'fill',
+            'options' => null,
+            'answer_key' => ['answers' => ['London', 'City of London']],
+        ]);
+        $test->update(['status' => 'published']);
+
+        $attemptId = $this->postJson('/api/v1/attempts', ['test_version_id' => $test->id])
+            ->assertCreated()->json('data.id');
+
+        $this->postJson("/api/v1/attempts/{$attemptId}/answers", [
+            'question_id' => $question->id,
+            'answer_text' => ' city of london ',
+        ])->assertOk();
+
+        $this->postJson("/api/v1/attempts/{$attemptId}/submit")
+            ->assertOk()
+            ->assertJsonPath('data.sections.0.raw_score', 1);
+    }
+
+    public function test_exam_time_decreases_and_expired_answers_are_rejected(): void
+    {
+        $this->travelTo(now()->startOfSecond());
+        Sanctum::actingAs(User::factory()->create());
+        $test = $this->publishedTest();
+        $question = $test->sections->first()->questionGroups->first()->questions->first();
+        $attemptId = $this->postJson('/api/v1/attempts', ['test_version_id' => $test->id])
+            ->assertCreated()->assertJsonPath('data.remaining_seconds', 1200)->json('data.id');
+
+        $this->travel(5)->minutes();
+        $this->getJson("/api/v1/attempts/{$attemptId}")
+            ->assertOk()->assertJsonPath('data.remaining_seconds', 900);
+
+        $this->travel(16)->minutes();
+        $this->postJson("/api/v1/attempts/{$attemptId}/answers", [
+            'question_id' => $question->id,
+            'answer_text' => 'B',
+        ])->assertStatus(409);
+    }
+
     public function test_cannot_save_answer_after_submit(): void
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $test = TestVersion::create([
-            'title' => 'Mini Reading Locked',
-            'kind' => 'mini',
-            'access' => 'free',
-            'status' => 'published',
-        ]);
-
-        $section = TestSection::create([
-            'test_version_id' => $test->id,
-            'skill' => 'reading',
-            'order_no' => 1,
-            'duration_min' => 20,
-        ]);
-
-        $group = QuestionGroup::create([
-            'test_section_id' => $section->id,
-            'instruction' => null,
-            'order_no' => 1,
-        ]);
-
-        $question = Question::create([
-            'question_group_id' => $group->id,
-            'type' => 'mcq',
-            'body' => 'Question?',
-            'answer_key' => ['A'],
-            'order_no' => 1,
-        ]);
+        $test = $this->publishedTest();
+        $question = $test->sections->first()->questionGroups->first()->questions->first();
 
         $start = $this->postJson('/api/v1/attempts', [
             'test_version_id' => $test->id,
@@ -237,7 +206,7 @@ class ExamFlowTest extends TestCase
         // Submit dulu
         $this->postJson("/api/v1/attempts/{$attemptId}/submit")->assertOk();
 
-        // Coba simpan jawaban setelah submit → harus gagal
+        // Jawaban setelah submit harus ditolak.
         $this->postJson("/api/v1/attempts/{$attemptId}/answers", [
             'question_id' => $question->id,
             'answer_text' => 'A',

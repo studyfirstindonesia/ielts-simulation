@@ -24,12 +24,14 @@ class TestDetailResource extends JsonResource
                         return [
                             'id' => $group->id,
                             'instruction' => $group->instruction,
+                            'passage' => $group->passage?->only(['id', 'title', 'content']),
                             'order_no' => $group->order_no,
                             'questions' => $group->questions->map(function ($q) {
                                 return [
                                     'id' => $q->id,
                                     'type' => $q->type,
                                     'body' => $q->body,
+                                    'options' => $q->options,
                                     'order_no' => $q->order_no,
                                     // answer_key & explanation sengaja tidak dikirim
                                 ];

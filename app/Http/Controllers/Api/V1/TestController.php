@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TestDetailResource;
 use App\Http\Resources\TestResource;
 use App\Models\TestVersion;
-use Illuminate\Http\Request;
 
 class TestController extends Controller
 {
@@ -29,6 +28,7 @@ class TestController extends Controller
 
         $test->load([
             'sections.questionGroups.questions',
+            'sections.questionGroups.passage',
         ]);
 
         return new TestDetailResource($test);

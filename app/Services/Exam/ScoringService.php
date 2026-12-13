@@ -2,9 +2,7 @@
 
 namespace App\Services\Exam;
 
-use App\Models\Answer;
 use App\Models\Attempt;
-use App\Models\Question;
 use App\Models\ScoreConversion;
 use Illuminate\Support\Facades\DB;
 
@@ -22,11 +20,11 @@ class ScoringService
             foreach ($answers as $answer) {
                 $question = $answer->question;
 
-                if ($question->type === 'mcq' && $question->answer_key) {
-                    $correct = $this->normalize($question->answer_key);
+                if (in_array($question->type, ['mcq', 'fill'], true) && $question->answer_key) {
+                    $correct = $this->normalize(data_get($question->answer_key, 'answers', $question->answer_key));
                     $given = $this->normalize($answer->answer_text);
 
-                    $answer->is_correct = in_array($given, $correct, true);
+                    $answer->is_correct = in_array($given[0], $correct, true);
                     $answer->save();
                 }
             }
