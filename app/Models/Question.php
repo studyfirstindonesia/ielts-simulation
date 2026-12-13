@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ProtectsPublishedContent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Question extends Model
 {
     use HasFactory;
+    use ProtectsPublishedContent;
 
     public $timestamps = false;
 
@@ -19,21 +21,6 @@ class Question extends Model
         'answer_key' => 'array',
     ];
 
-    protected static function booted(): void
-    {
-        static::updating(function (Question $question): void {
-            $testVersion = $question->questionGroup
-                ?->testSection
-                ?->testVersion;
-
-            if ($testVersion?->isContentLocked()) {
-                throw new \DomainException(
-                    'Question dari test yang sudah dipublikasikan tidak dapat diubah.'
-                );
-            }
-        });
-    }
-
     public function questionGroup(): BelongsTo
     {
         return $this->belongsTo(QuestionGroup::class);
@@ -41,6 +28,6 @@ class Question extends Model
 
     public function owningTestVersion(): ?TestVersion
     {
-        return $this->questionGroup?->testSection?->testVersion;
+        return $this->questionGroup()->first()?->owningTestVersion();
     }
 }

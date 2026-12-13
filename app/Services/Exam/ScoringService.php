@@ -5,16 +5,23 @@ namespace App\Services\Exam;
 use App\Models\Attempt;
 use App\Models\ScoreConversion;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class ScoringService
 {
     public function grade(Attempt $attempt): Attempt
     {
-        if ($attempt->isSubmitted()) {
-            return $attempt; // idempotent
-        }
-
         return DB::transaction(function () use ($attempt) {
+            $attempt = Attempt::query()->lockForUpdate()->findOrFail($attempt->id);
+
+            if ($attempt->isSubmitted()) {
+                return $attempt->load('sections', 'answers');
+            }
+
+            if (! $attempt->isOngoing() || ! $attempt->started_at) {
+                throw new ConflictHttpException('Attempt tidak sedang berlangsung.');
+            }
+
             $answers = $attempt->answers()->with('question')->get();
 
             foreach ($answers as $answer) {
@@ -24,7 +31,7 @@ class ScoringService
                     $correct = $this->normalize(data_get($question->answer_key, 'answers', $question->answer_key));
                     $given = $this->normalize($answer->answer_text);
 
-                    $answer->is_correct = in_array($given[0], $correct, true);
+                    $answer->is_correct = $given[0] !== '' && in_array($given[0], $correct, true);
                     $answer->save();
                 }
             }
@@ -55,7 +62,7 @@ class ScoringService
             $attempt->save();
 
             return $attempt->fresh(['sections', 'answers']);
-        });
+        }, 3);
     }
 
     private function normalize(mixed $value): array

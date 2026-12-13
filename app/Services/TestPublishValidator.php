@@ -104,7 +104,7 @@ class TestPublishValidator
             $keys[] = $key;
         }
 
-        if (count($keys) !== count(array_unique($keys))) {
+        if (count($keys) !== count(array_unique(array_map('strtolower', $keys)))) {
             $problems[] = "$label: ada huruf pilihan yang kembar.";
         }
 

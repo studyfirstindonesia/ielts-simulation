@@ -1,0 +1,1813 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "IELTS Simulation API",
+    "version": "1.0.0",
+    "description": "Dokumentasi seluruh endpoint API v1 yang tersedia.\n\n**Mulai:** panggil POST /auth/login menggunakan akun yang sudah dibuat oleh pengelola. Salin data.token, klik Authorize, lalu masukkan token tanpa awalan Bearer. Gunakan Try it out untuk mengirim request ke aplikasi ini.\n\n**Reset password:** forgot-password → verify-reset-code → reset-password. Kode dan reset_token masing-masing berlaku 10 menit. Setelah reset atau perubahan password, seluruh token API dan sesi pengguna dicabut; login kembali.\n\nKirim Accept: application/json dan Content-Type: application/json untuk request JSON. Tidak tersedia endpoint registrasi publik."
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "API pada host yang sama dengan halaman dokumentasi"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Status aplikasi dan koneksi database."
+    },
+    {
+      "name": "Autentikasi",
+      "description": "Login menggunakan token Laravel Sanctum dan logout."
+    },
+    {
+      "name": "Akun",
+      "description": "Profil dan password pengguna yang sedang login."
+    },
+    {
+      "name": "Reset Password",
+      "description": "Pemulihan password menggunakan kode email dan token sekali pakai."
+    },
+    {
+      "name": "Ujian",
+      "description": "Mini-test Reading gratis, attempt, jawaban, dan hasil."
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Health"
+        ],
+        "operationId": "getHealth",
+        "summary": "Periksa status API",
+        "description": "Mengembalikan status aplikasi dan koneksi database. Jika koneksi database gagal, server dapat mengembalikan HTTP 500.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "operationId": "login",
+        "summary": "Login dan dapatkan token",
+        "description": "Batas: 30 request/menit per IP, 5 request/menit per kombinasi email dan IP, serta 30 request/jam per email. Token berlaku sesuai expires_at.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Email atau password salah, atau akun tidak memiliki password.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidCredentials"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Autentikasi"
+        ],
+        "operationId": "logout",
+        "summary": "Logout",
+        "description": "Mencabut token yang digunakan pada request ini.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Logged out successfully.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/user": {
+      "get": {
+        "tags": [
+          "Akun"
+        ],
+        "operationId": "getCurrentUser",
+        "summary": "Lihat profil pengguna",
+        "description": "Mengembalikan profil pemilik Bearer token.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/account/password": {
+      "put": {
+        "tags": [
+          "Akun"
+        ],
+        "operationId": "updatePassword",
+        "summary": "Ubah password",
+        "description": "Memerlukan password saat ini yang sesuai. Maksimal 5 request/menit per pengguna. Keberhasilan mencabut seluruh token API, sesi login, dan kode reset pengguna. Login kembali setelah perubahan.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Password updated successfully.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Reset Password"
+        ],
+        "operationId": "forgotPassword",
+        "summary": "Kirim kode reset melalui email",
+        "description": "Mengirim kode enam digit yang berlaku 10 menit. Pengiriman ulang paling cepat setelah 60 detik. Respons tetap sama untuk email yang tidak terdaftar atau akun tanpa password. Batas gabungan endpoint reset: 10 request/menit per IP; pengiriman dibatasi lagi menjadi 5 request/jam per email.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Jika email terdaftar dan memiliki password, kode reset akan dikirim.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/auth/verify-reset-code": {
+      "post": {
+        "tags": [
+          "Reset Password"
+        ],
+        "operationId": "verifyResetCode",
+        "summary": "Verifikasi kode reset",
+        "description": "Menukar kode email dengan reset_token 64 karakter yang berlaku 10 menit. Kode tidak dapat digunakan lagi setelah berhasil diverifikasi. Maksimal 5 percobaan per email dalam 10 menit; batas percobaan kode dikembalikan sebagai HTTP 422 pada field code. Batas gabungan endpoint reset: 10 request/menit per IP.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyResetCodeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyResetCodeResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Reset Password"
+        ],
+        "operationId": "resetPassword",
+        "summary": "Reset password dengan token",
+        "description": "Gunakan reset_token dari verifikasi kode. Token hanya dapat dipakai sekali. Keberhasilan mencabut seluruh token API dan sesi login pengguna. Batas gabungan endpoint reset: 10 request/menit per IP.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Berhasil.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Password berhasil direset. Silakan login kembali.",
+                  "data": null
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/tests": {
+      "get": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "listTests",
+        "summary": "Daftar tes gratis yang diterbitkan",
+        "description": "Hanya status published dan access free. Kunci dan pembahasan tidak disertakan.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Daftar tes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TestSummary"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/tests/{test}": {
+      "get": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "getTest",
+        "summary": "Detail tes dan soal",
+        "description": "Memuat passage dan opsi jawaban tanpa answer_key atau explanation. Draft, retired, dan paid mengembalikan 404.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "test",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detail tes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TestDetail"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tes tidak tersedia untuk akses gratis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attempts": {
+      "post": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "startOrResumeAttempt",
+        "summary": "Mulai atau lanjutkan attempt",
+        "description": "201 untuk attempt baru; 200 untuk attempt aktif yang sama, termasuk yang waktunya habis (remaining_seconds=0). Timer tidak diulang. Resume mengembalikan jawaban tersimpan. Tes retired hanya bisa dilanjutkan oleh peserta yang sudah mempunyai attempt aktif; tidak menerima attempt baru. Setelah graded, permintaan mulai berikutnya membuat attempt baru. Akses paid tidak tersedia melalui alur gratis ini. Konten tes tanpa kunci juga dikembalikan dalam data.test sehingga attempt yang sudah aktif tetap dapat dilanjutkan setelah tes diarsipkan.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartAttemptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Attempt aktif dilanjutkan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Attempt baru.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tes tidak tersedia untuk akses gratis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/attempts/{attempt}": {
+      "get": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "getAttempt",
+        "summary": "Ambil attempt dan jawaban tersimpan",
+        "description": "Hanya pemilik. Jawaban peserta tidak menyertakan kunci atau penanda benar/salah.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Attempt.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Attempt"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Attempt dimiliki pengguna lain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tes tidak tersedia untuk akses gratis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attempts/{attempt}/answers": {
+      "post": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "saveAnswer",
+        "summary": "Simpan atau perbarui jawaban",
+        "description": "Hanya pemilik attempt ongoing, soal harus dalam tes yang sama, dan waktu server harus tersisa > 0. Pengiriman ulang memperbarui satu baris. answer_text kosong, null, atau tidak dikirim mengosongkan jawaban; nilainya tidak mendapat skor. ID rusak/tidak dikenal atau soal tes lain menghasilkan 422. Proses diserialkan dengan submit.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveAnswerRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Jawaban tersimpan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveAnswerResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Attempt dimiliki pengguna lain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tes tidak tersedia untuk akses gratis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Attempt tidak berlangsung, waktu habis, atau hasil belum tersedia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          }
+        }
+      }
+    },
+    "/attempts/{attempt}/submit": {
+      "post": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "submitAttempt",
+        "summary": "Submit dan nilai di server",
+        "description": "Menghitung skor mentah MCQ/isian berdasarkan kunci server; trim dan kapitalisasi diabaikan. Soal kosong/tidak dijawab mendapat nol. Submit berulang mengembalikan hasil final yang sama, termasuk finished_at. Submit setelah timer habis tetap diizinkan untuk menilai jawaban yang sudah tersimpan. Band null jika tidak ada baris konversi; tidak mengarang band mini-test.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasil final.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExamResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Attempt dimiliki pengguna lain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tes tidak tersedia untuk akses gratis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Attempt tidak berlangsung, waktu habis, atau hasil belum tersedia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/attempts/{attempt}/result": {
+      "get": {
+        "tags": [
+          "Ujian"
+        ],
+        "operationId": "getAttemptResult",
+        "summary": "Ambil hasil final",
+        "description": "409 sebelum submit. Hanya pemilik attempt.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "attempt",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Hasil final.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExamResult"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "description": "Attempt dimiliki pengguna lain.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Data tidak ditemukan atau tes tidak tersedia untuk akses gratis.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Attempt tidak berlangsung, waktu habis, atau hasil belum tersedia.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Sanctum",
+        "description": "Masukkan data.token dari login tanpa awalan Bearer."
+      }
+    },
+    "schemas": {
+      "User": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "role",
+          "email_verified_at",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Student IELTS"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "student@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "example": "081234567890"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "student",
+              "lead",
+              "evaluator",
+              "admin",
+              "super_admin"
+            ],
+            "example": "student"
+          },
+          "email_verified_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-11T08:00:00+00:00"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": "2026-12-11T08:00:00+00:00"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "example": "student@example.com",
+            "description": "Spasi di awal/akhir dihapus dan huruf diubah menjadi huruf kecil."
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 4096,
+            "example": "current-password-123"
+          },
+          "device_name": {
+            "type": "string",
+            "maxLength": 255,
+            "default": "api-client",
+            "example": "swagger-ui"
+          }
+        }
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "example": "student@example.com",
+            "description": "Spasi di awal/akhir dihapus dan huruf diubah menjadi huruf kecil."
+          }
+        }
+      },
+      "VerifyResetCodeRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "code"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "example": "student@example.com",
+            "description": "Spasi di awal/akhir dihapus dan huruf diubah menjadi huruf kecil."
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "example": "012345",
+            "description": "Kode enam digit dari email, termasuk angka nol di depan."
+          }
+        }
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "reset_token",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "example": "student@example.com",
+            "description": "Spasi di awal/akhir dihapus dan huruf diubah menjadi huruf kecil."
+          },
+          "reset_token": {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64,
+            "description": "Gunakan data.reset_token dari verify-reset-code."
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 72,
+            "description": "Minimal 12 karakter, maksimal 72 karakter dan 72 byte; tidak boleh mengandung karakter null.",
+            "example": "new-password-123"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 72,
+            "description": "Harus sama dengan password.",
+            "example": "new-password-123"
+          }
+        }
+      },
+      "UpdatePasswordRequest": {
+        "type": "object",
+        "required": [
+          "current_password",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 4096,
+            "example": "current-password-123"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 72,
+            "description": "Minimal 12 karakter, maksimal 72 karakter dan 72 byte; tidak boleh mengandung karakter null.",
+            "example": "new-password-123"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 72,
+            "description": "Harus sama dengan password.",
+            "example": "new-password-123"
+          }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "token",
+              "token_type",
+              "expires_at",
+              "user"
+            ],
+            "properties": {
+              "token": {
+                "type": "string",
+                "example": "1|example-sanctum-token",
+                "description": "Token asli hanya ditampilkan saat login."
+              },
+              "token_type": {
+                "type": "string",
+                "enum": [
+                  "Bearer"
+                ]
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Kedaluwarsa mengikuti konfigurasi sanctum.expiration (SESSION_LIFETIME, default 60 menit)."
+              },
+              "user": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        }
+      },
+      "UserResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "user"
+            ],
+            "properties": {
+              "user": {
+                "$ref": "#/components/schemas/User"
+              }
+            }
+          }
+        }
+      },
+      "MessageResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "VerifyResetCodeResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "reset_token"
+            ],
+            "properties": {
+              "reset_token": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64,
+                "description": "Token sekali pakai, berlaku 10 menit sejak verifikasi berhasil."
+              }
+            }
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "database",
+          "timestamp"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "service": {
+            "type": "string",
+            "enum": [
+              "ielts-simulation"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "disconnected"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "required": [
+          "message",
+          "errors"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "The email field is required."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "example": {
+              "email": [
+                "The email field is required."
+              ]
+            }
+          }
+        }
+      },
+      "AuthenticationError": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Unauthenticated."
+          }
+        }
+      },
+      "InvalidCredentials": {
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "message": {
+            "type": "string",
+            "example": "Invalid credentials."
+          }
+        }
+      },
+      "RateLimitError": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Too Many Attempts."
+          }
+        }
+      },
+      "ExamError": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestionOption": {
+        "type": "object",
+        "required": [
+          "key",
+          "text"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "ExamQuestion": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "body",
+          "options",
+          "order_no"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "mcq",
+              "fill"
+            ]
+          },
+          "body": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionOption"
+            },
+            "nullable": true
+          },
+          "order_no": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "Passage": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "QuestionGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "instruction",
+          "passage",
+          "order_no",
+          "questions"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "instruction": {
+            "type": "string",
+            "nullable": true
+          },
+          "passage": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Passage"
+              }
+            ],
+            "nullable": true
+          },
+          "order_no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamQuestion"
+            }
+          }
+        }
+      },
+      "ExamSection": {
+        "type": "object",
+        "required": [
+          "id",
+          "skill",
+          "order_no",
+          "duration_min",
+          "question_groups"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "skill": {
+            "type": "string"
+          },
+          "order_no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "duration_min": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "question_groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionGroup"
+            }
+          }
+        }
+      },
+      "TestSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "access",
+          "sections_count",
+          "total_duration_min"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "mini",
+              "full"
+            ]
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "free",
+              "paid"
+            ]
+          },
+          "sections_count": {
+            "type": "integer"
+          },
+          "total_duration_min": {
+            "type": "integer"
+          }
+        }
+      },
+      "TestDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "access",
+          "sections"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "access": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSection"
+            }
+          }
+        }
+      },
+      "AttemptSection": {
+        "type": "object",
+        "required": [
+          "id",
+          "test_section_id",
+          "status",
+          "started_at",
+          "submitted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "test_section_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "SavedAnswer": {
+        "type": "object",
+        "required": [
+          "question_id",
+          "answer_text"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "answer_text": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Attempt": {
+        "type": "object",
+        "required": [
+          "id",
+          "test_version_id",
+          "status",
+          "started_at",
+          "finished_at",
+          "remaining_seconds",
+          "sections",
+          "answers",
+          "test"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "test_version_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "preparing",
+              "ongoing",
+              "submitted",
+              "graded"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "remaining_seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttemptSection"
+            }
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavedAnswer"
+            }
+          },
+          "test": {
+            "$ref": "#/components/schemas/TestDetail"
+          }
+        }
+      },
+      "StartAttemptRequest": {
+        "type": "object",
+        "required": [
+          "test_version_id"
+        ],
+        "properties": {
+          "test_version_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "SaveAnswerRequest": {
+        "type": "object",
+        "required": [
+          "question_id"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "answer_text": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "StoredAnswer": {
+        "type": "object",
+        "required": [
+          "id",
+          "attempt_id",
+          "question_id",
+          "answer_text",
+          "audio_path",
+          "is_correct"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "attempt_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "question_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "answer_text": {
+            "type": "string",
+            "nullable": true
+          },
+          "audio_path": {
+            "type": "string",
+            "nullable": true
+          },
+          "is_correct": {
+            "type": "boolean",
+            "nullable": true
+          }
+        }
+      },
+      "SaveAnswerResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "data"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/StoredAnswer"
+          }
+        }
+      },
+      "ResultSection": {
+        "type": "object",
+        "required": [
+          "skill",
+          "raw_score",
+          "band_score"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string"
+          },
+          "raw_score": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "band_score": {
+            "type": "string",
+            "nullable": true,
+            "example": "4.0"
+          }
+        }
+      },
+      "ExamResult": {
+        "type": "object",
+        "required": [
+          "attempt_id",
+          "status",
+          "overall_band",
+          "finished_at",
+          "sections"
+        ],
+        "properties": {
+          "attempt_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "submitted",
+              "graded"
+            ]
+          },
+          "overall_band": {
+            "type": "string",
+            "nullable": true,
+            "example": "4.0"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ResultSection"
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Bearer token tidak ada, tidak valid, kedaluwarsa, atau sudah dicabut.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/AuthenticationError"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "Input tidak valid. Detail kesalahan dikembalikan per field.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Batas request tercapai. Tunggu sesuai Retry-After sebelum mencoba kembali.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/RateLimitError"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "description": "Waktu tunggu dalam detik.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    }
+  }
+}

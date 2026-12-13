@@ -91,6 +91,13 @@ class TestPublishValidationTest extends TestCase
                 fn (TestVersion $t) => self::firstQuestion($t)->update(['options' => [['key' => 'A', 'text' => 'x'], ['key' => 'A', 'text' => 'y']]]),
                 'huruf pilihan yang kembar',
             ],
+            'huruf pilihan berbeda kapital tetapi bermakna sama' => [
+                fn (TestVersion $t) => self::firstQuestion($t)->update([
+                    'options' => [['key' => 'A', 'text' => 'x'], ['key' => 'a', 'text' => 'y']],
+                    'answer_key' => ['answers' => ['A']],
+                ]),
+                'huruf pilihan yang kembar',
+            ],
             'teks pilihan kosong' => [
                 fn (TestVersion $t) => self::firstQuestion($t)->update(['options' => [['key' => 'A', 'text' => ''], ['key' => 'B', 'text' => 'y']]]),
                 'huruf atau teksnya kosong',

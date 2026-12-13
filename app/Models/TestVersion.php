@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\TestPublishValidator;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -23,7 +24,7 @@ class TestVersion extends Model
         return $this->hasMany(TestSection::class)->orderBy('order_no');
     }
 
-    public function scopePublished($query)
+    public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', 'published');
     }
@@ -33,7 +34,7 @@ class TestVersion extends Model
         return $this->hasMany(Attempt::class);
     }
 
-    public function scopeFree($query)
+    public function scopeFree(Builder $query): Builder
     {
         return $query->where('access', 'free');
     }
@@ -51,7 +52,7 @@ class TestVersion extends Model
         });
 
         static::updating(function (TestVersion $test) {
-            $from = $test->getOriginal('status');
+            $from = static::query()->whereKey($test->getKey())->value('status');
 
             if ($from === 'draft') {
                 return;
@@ -84,7 +85,30 @@ class TestVersion extends Model
 
     public function isContentLocked(): bool
     {
-        return $this->exists && $this->status !== 'draft';
+        return $this->exists && ($this->status !== 'draft' || $this->hasAttempts());
+    }
+
+    /** @param array<string, mixed> $options */
+    public function save(array $options = []): bool
+    {
+        return DB::transaction(function () use ($options): bool {
+            if ($this->exists) {
+                static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+                Passage::query()->whereHas('questionGroups.testSection', fn (Builder $query): Builder => $query->where('test_version_id', $this->getKey()))
+                    ->orderBy('id')->lockForUpdate()->get();
+            }
+
+            return parent::save($options);
+        }, 3);
+    }
+
+    public function delete(): ?bool
+    {
+        return DB::transaction(function (): ?bool {
+            static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+
+            return parent::delete();
+        }, 3);
     }
 
     public function duplicate(): TestVersion

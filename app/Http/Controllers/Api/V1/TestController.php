@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\TestDetailResource;
 use App\Http\Resources\TestResource;
 use App\Models\TestVersion;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class TestController extends Controller
 {
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $tests = TestVersion::query()
             ->published()
@@ -20,9 +21,9 @@ class TestController extends Controller
         return TestResource::collection($tests);
     }
 
-    public function show(TestVersion $test)
+    public function show(TestVersion $test): TestDetailResource
     {
-        if ($test->status !== 'published') {
+        if ($test->status !== 'published' || $test->access !== 'free') {
             abort(404);
         }
 

@@ -23,7 +23,7 @@ abstract class TestCase extends BaseTestCase
             return;
         }
 
-        if ($connection !== 'pgsql' || $database !== 'ielts-simulation-testing' || str_contains($host, 'supabase')) {
+        if ($connection !== 'pgsql' || $database !== 'ielts-simulation-testing' || ! in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
             throw new \RuntimeException(
                 "Tes dihentikan: koneksi '$connection', database '$database', host '$host' bukan database testing."
             );

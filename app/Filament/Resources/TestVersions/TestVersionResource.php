@@ -53,6 +53,6 @@ class TestVersionResource extends Resource
 
     public static function canDelete(Model $record): bool
     {
-        return $record->deletionBlockedReason() === null;
+        return static::canAccess() && $record->deletionBlockedReason() === null;
     }
 }

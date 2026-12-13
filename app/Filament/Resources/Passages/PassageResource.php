@@ -52,11 +52,11 @@ class PassageResource extends Resource
 
     public static function canEdit(Model $record): bool
     {
-        return ! $record->isLocked();
+        return static::canAccess() && ! $record->isLocked();
     }
 
     public static function canDelete(Model $record): bool
     {
-        return $record->deletionBlockedReason() === null;
+        return static::canAccess() && $record->deletionBlockedReason() === null;
     }
 }

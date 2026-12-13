@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\ProtectsPublishedContent;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class QuestionGroup extends Model
 {
     use HasFactory;
+    use ProtectsPublishedContent;
 
     public $timestamps = false;
 
@@ -32,12 +34,12 @@ class QuestionGroup extends Model
 
     public function isContentLocked(): bool
     {
-        return (bool) $this->testSection?->testVersion?->isContentLocked();
+        return (bool) $this->owningTestVersion()?->isContentLocked();
     }
 
     public function owningTestVersion(): ?TestVersion
     {
-        return $this->testSection?->testVersion;
+        return $this->testSection()->first()?->owningTestVersion();
     }
 
     public function deletionBlockedReason(): ?string

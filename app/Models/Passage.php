@@ -15,6 +15,20 @@ class Passage extends Model
 
     protected $fillable = ['title', 'content', 'source'];
 
+    /** @param array<string, mixed> $options */
+    public function save(array $options = []): bool
+    {
+        return $this->getConnection()->transaction(function () use ($options): bool {
+            if ($this->exists) {
+                TestVersion::query()->whereHas('sections.questionGroups', fn ($query) => $query->where('passage_id', $this->getKey()))
+                    ->orderBy('id')->lockForUpdate()->get();
+                static::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
+            }
+
+            return parent::save($options);
+        }, 3);
+    }
+
     public function questionGroups(): HasMany
     {
         return $this->hasMany(QuestionGroup::class);

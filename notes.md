@@ -1,5 +1,7 @@
 # Catatan Pengembangan Lokal
 
+Checklist, aturan ujian, collection API, contoh mini-test, dan laporan bug/retest tersedia di [resources/backend-qa.md](resources/backend-qa.md).
+
 ## Menjalankan aplikasi
 
 Jalankan setiap perintah di terminal terpisah dari direktori proyek:
