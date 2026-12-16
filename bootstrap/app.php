@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Unauthenticated user -> /login
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        // Authenticated user hits /login -> /dashboard
+        $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['code', 'reset_token', 'token', 'data.password', 'data.password_confirmation']);
