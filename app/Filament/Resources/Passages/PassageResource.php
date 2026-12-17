@@ -24,7 +24,7 @@ class PassageResource extends Resource
     protected static ?string $model = Passage::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
-    
+
     protected static string|UnitEnum|null $navigationGroup = 'Bank Soal & Konten';
 
     protected static ?string $navigationLabel = 'Teks Bacaan';

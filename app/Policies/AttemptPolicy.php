@@ -4,16 +4,14 @@ namespace App\Policies;
 
 use App\Models\Attempt;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class AttemptPolicy
 {
-    public function view(User $user, Attempt $attempt): bool
+    public function view(User $user, Attempt $attempt): Response
     {
-        return $user->id === $attempt->user_id;
-    }
-
-    public function update(User $user, Attempt $attempt): bool
-    {
-        return $user->id === $attempt->user_id;
+        return (int) $attempt->user_id === $user->id
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 }

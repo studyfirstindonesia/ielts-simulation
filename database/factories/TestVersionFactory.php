@@ -24,4 +24,19 @@ class TestVersionFactory extends Factory
             'status' => 'draft',
         ];
     }
+
+    public function draft(): static
+    {
+        return $this->state(fn (array $attributes) => ['status' => 'draft']);
+    }
+
+    public function retired(): static
+    {
+        return $this->state(fn (array $attributes) => ['status' => 'retired']);
+    }
+
+    public function free(): static
+    {
+        return $this->state(fn (array $attributes) => ['access' => 'free']);
+    }
 }

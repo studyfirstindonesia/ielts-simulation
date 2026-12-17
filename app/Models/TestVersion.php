@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\TestPublishValidator;
 use DomainException;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,12 @@ class TestVersion extends Model
     public $timestamps = false;
 
     protected $fillable = ['title', 'kind', 'access', 'status'];
+
+    #[Scope]
+    protected function availableForStudents(Builder $query): void
+    {
+        $query->where('status', 'published')->where('access', 'paid');
+    }
 
     public function sections(): HasMany
     {

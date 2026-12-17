@@ -2,12 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Attempt extends Model
 {
+    use HasFactory;
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -30,6 +35,27 @@ class Attempt extends Model
             'finished_at' => 'datetime',
             'overall_band' => 'decimal:1',
         ];
+    }
+
+    protected function statusLabel(): Attribute
+    {
+        return Attribute::get(fn (): string => match ($this->status) {
+            'preparing' => 'Menyiapkan tes',
+            'ongoing' => 'Sedang dikerjakan',
+            'submitted' => 'Menunggu penilaian',
+            'graded' => 'Selesai dinilai',
+            default => ucfirst((string) $this->status),
+        });
+    }
+
+    protected function statusTone(): Attribute
+    {
+        return Attribute::get(fn (): string => match ($this->status) {
+            'graded' => 'green',
+            'submitted' => 'amber',
+            'ongoing', 'preparing' => 'blue',
+            default => 'slate',
+        });
     }
 
     public function user(): BelongsTo
@@ -60,5 +86,15 @@ class Attempt extends Model
     public function isSubmitted(): bool
     {
         return in_array($this->status, ['submitted', 'graded']);
+    }
+
+    public function certificate(): HasOne
+    {
+        return $this->hasOne(Certificate::class);
+    }
+
+    public function userPackage(): BelongsTo
+    {
+        return $this->belongsTo(UserPackage::class);
     }
 }
