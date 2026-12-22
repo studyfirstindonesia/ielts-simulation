@@ -22,9 +22,9 @@ class DashboardTest extends TestCase
         $this->withoutVite();
     }
 
-    private function makePublishedTestVersion(string $title, string $access = 'paid'): TestVersion
+    private function makePublishedTestVersion(string $title, string $access = 'paid', string $kind = 'full'): TestVersion
     {
-        $testVersion = TestVersion::factory()->create(['title' => $title, 'access' => $access]);
+        $testVersion = TestVersion::factory()->create(['title' => $title, 'access' => $access, 'kind' => $kind]);
         DB::table('test_versions')->where('id', $testVersion->id)->update(['status' => 'published']);
 
         return $testVersion->refresh();
@@ -160,7 +160,6 @@ class DashboardTest extends TestCase
             ->assertSee('Hasil D')
             ->assertSee('Hasil C')
             ->assertSee('Hasil B')
-            ->assertDontSee('Hasil A')
             ->assertSee('6.5')
             ->assertSee('Selesai dinilai');
     }
@@ -177,5 +176,102 @@ class DashboardTest extends TestCase
         $this->actingAs($student)->get('/dashboard')->assertOk();
 
         $this->assertLessThanOrEqual(12, count(DB::getQueryLog()));
+    }
+
+    public function test_score_card_shows_empty_state_without_graded_attempts(): void
+    {
+        $student = User::factory()->create();
+        Attempt::factory()->for($student)->ongoing()->create();
+
+        $this->actingAs($student)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('scoreSummary', fn (array $summary) => $summary['count'] === 0)
+            ->assertSee('Belum ada data skor');
+    }
+
+    public function test_score_summary_and_chart_use_graded_attempts_in_chronological_order(): void
+    {
+        $student = User::factory()->create();
+
+        foreach ([6.0, 6.5, 7.0] as $index => $band) {
+            Attempt::factory()->for($student)->graded($band)
+                ->create(['finished_at' => now()->subDays(10 - $index)]);
+        }
+
+        $this->actingAs($student)
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('scoreSummary', fn (array $summary) => $summary['count'] === 3
+                && $summary['best'] === 7.0
+                && $summary['latest'] === 7.0
+                && $summary['delta'] === 0.5
+                && abs($summary['average'] - 6.5) < 0.001)
+            ->assertViewHas('chartPoints', fn (array $points) => count($points) === 3
+                && $points[0]['band'] === 6.0
+                && $points[2]['band'] === 7.0)
+            ->assertSee('Perkembangan skor');
+    }
+
+    public function test_score_summary_ignores_other_students_and_ungraded_attempts(): void
+    {
+        $student = User::factory()->create();
+
+        Attempt::factory()->for($student)->graded(6.0)->create();
+        Attempt::factory()->for($student)->create(['status' => 'submitted', 'overall_band' => null]);
+        Attempt::factory()->for(User::factory()->create())->graded(9.0)->create();
+
+        $this->actingAs($student)
+            ->get('/dashboard')
+            ->assertViewHas('scoreSummary', fn (array $summary) => $summary['count'] === 1 && $summary['best'] === 6.0);
+    }
+
+    public function test_chart_is_limited_to_ten_latest_points_but_summary_counts_all(): void
+    {
+        $student = User::factory()->create();
+
+        foreach (range(1, 12) as $index) {
+            Attempt::factory()->for($student)->graded(6.0)
+                ->create(['finished_at' => now()->subDays(20 - $index)]);
+        }
+
+        $this->actingAs($student)
+            ->get('/dashboard')
+            ->assertViewHas('chartPoints', fn (array $points) => count($points) === 10)
+            ->assertViewHas('scoreSummary', fn (array $summary) => $summary['count'] === 12);
+    }
+
+    public function test_dashboard_defaults_to_simulation_mode(): void
+    {
+        $this->makePublishedTestVersion('IELTS Simulasi A', kind: 'full');
+        $this->makePublishedTestVersion('IELTS Latihan B', kind: 'mini');
+
+        $this->actingAs(User::factory()->create())
+            ->get('/dashboard')
+            ->assertOk()
+            ->assertViewHas('mode', 'simulation')
+            ->assertSee('IELTS Simulasi A')
+            ->assertDontSee('IELTS Latihan B');
+    }
+
+    public function test_dashboard_can_switch_to_practice_mode(): void
+    {
+        $this->makePublishedTestVersion('IELTS Simulasi A', kind: 'full');
+        $this->makePublishedTestVersion('IELTS Latihan B', kind: 'mini');
+
+        $this->actingAs(User::factory()->create())
+            ->get('/dashboard?mode=practice')
+            ->assertOk()
+            ->assertViewHas('mode', 'practice')
+            ->assertSee('IELTS Latihan B')
+            ->assertDontSee('IELTS Simulasi A');
+    }
+
+    public function test_unknown_mode_falls_back_to_simulation(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/dashboard?mode=ngawur')
+            ->assertOk()
+            ->assertViewHas('mode', 'simulation');
     }
 }

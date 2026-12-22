@@ -71,4 +71,15 @@ class AttemptSection extends Model
             default => 'slate',
         });
     }
+
+    public function displayedEvaluation(bool $usesAiReview): ?Evaluation
+    {
+        $human = $this->evaluations->firstWhere('source', 'human');
+
+        if ($human !== null) {
+            return $human;
+        }
+
+        return $usesAiReview ? $this->evaluations->firstWhere('source', 'ai') : null;
+    }
 }

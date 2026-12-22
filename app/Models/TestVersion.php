@@ -6,6 +6,7 @@ use App\Services\TestPublishValidator;
 use DomainException;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -19,6 +20,11 @@ class TestVersion extends Model
     public $timestamps = false;
 
     protected $fillable = ['title', 'kind', 'access', 'status'];
+
+    public const MODE_KINDS = [
+        'practice' => 'mini',
+        'simulation' => 'full',
+    ];
 
     #[Scope]
     protected function availableForStudents(Builder $query): void
@@ -160,5 +166,20 @@ class TestVersion extends Model
         return $this->hasAttempts()
             ? 'Tes ini sudah pernah dikerjakan, jadi tidak bisa dihapus agar riwayat dan hasil peserta tetap utuh. Arsipkan tes (retired) bila tidak ingin dipakai lagi.'
             : null;
+    }
+
+    public function isPractice(): bool
+    {
+        return $this->kind === self::MODE_KINDS['practice'];
+    }
+
+    public function usesAiReview(): bool
+    {
+        return $this->isPractice() || $this->access === 'free';
+    }
+
+    protected function kindLabel(): Attribute
+    {
+        return Attribute::get(fn (): string => $this->isPractice() ? 'Practice' : 'Simulation');
     }
 }

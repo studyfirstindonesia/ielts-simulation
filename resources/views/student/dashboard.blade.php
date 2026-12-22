@@ -92,83 +92,140 @@
                 class="mt-4 inline-block rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                 Redeem voucher
             </a>
+            <a href="{{ route('student.packages.index') }}"
+                class="mt-4 ml-4 inline-block text-sm font-medium text-blue-700 hover:underline">
+                Beli paket
+            </a>
         @endif
     </x-card>
 
-    <div class="grid gap-6 lg:grid-cols-3">
-        <x-card title="Tes tersedia" class="lg:col-span-2">
-            <ul class="divide-y divide-slate-100">
-                @forelse ($testVersions as $testVersion)
-                    <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-medium">{{ $testVersion->title }}</p>
-                                <x-badge :tone="$testVersion->kind === 'full' ? 'blue' : 'slate'">
-                                    {{ $testVersion->kind === 'full' ? 'Full Test' : 'Mini Test' }}
-                                </x-badge>
-                            </div>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                @if ($testVersion->sections->isNotEmpty())
-                                    {{ $testVersion->sections->pluck('skill')->map(fn($skill) => ucfirst($skill))->implode(' · ') }}
-                                    @if ($testVersion->sections_sum_duration_min)
-                                        · {{ $formatDuration((int) $testVersion->sections_sum_duration_min) }}
-                                    @endif
-                                @else
-                                    Konten tes sedang disiapkan
-                                @endif
-                            </p>
-                        </div>
-
-                        @if ($startLabel === null)
-                            <form method="POST" action="{{ route('exam.start', $testVersion) }}">
-                                @csrf
-                                <button type="submit"
-                                    class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 sm:w-auto">
-                                    Mulai tes
-                                </button>
-                            </form>
-                        @else
-                            <button type="button" disabled
-                                class="cursor-not-allowed rounded-md bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400">
-                                {{ $startLabel }}
-                            </button>
+    <x-card title="Perkembangan skor" class="mb-6">
+        @if ($scoreSummary['count'] === 0)
+            <p class="text-sm text-slate-500">
+                Belum ada data skor. Grafik muncul setelah tes pertamamu selesai dinilai.
+            </p>
+        @else
+            <dl class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-500">Tes selesai dinilai</dt>
+                    <dd class="mt-1 text-2xl font-semibold">{{ $scoreSummary['count'] }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-500">Band terbaik</dt>
+                    <dd class="mt-1 text-2xl font-semibold">{{ number_format($scoreSummary['best'], 1) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-500">Rata-rata band</dt>
+                    <dd class="mt-1 text-2xl font-semibold">{{ number_format($scoreSummary['average'], 1) }}</dd>
+                </div>
+                <div>
+                    <dt class="text-xs uppercase tracking-wide text-slate-500">Band terakhir</dt>
+                    <dd class="mt-1 flex items-baseline gap-2 text-2xl font-semibold">
+                        {{ number_format($scoreSummary['latest'], 1) }}
+                        @if ($scoreSummary['delta'] !== null)
+                            <span @class([
+                                'text-sm font-medium',
+                                'text-green-600' => $scoreSummary['delta'] > 0,
+                                'text-red-600' => $scoreSummary['delta'] < 0,
+                                'text-slate-500' => $scoreSummary['delta'] == 0,
+                            ])>
+                                {{ $scoreSummary['delta'] > 0 ? '+' : '' }}{{ number_format($scoreSummary['delta'], 1) }}
+                            </span>
                         @endif
-                    </li>
-                @empty
-                    <li class="py-4 text-sm text-slate-500">Belum ada tes yang tersedia.</li>
-                @endforelse
-            </ul>
-        </x-card>
+                    </dd>
+                </div>
+            </dl>
 
-        <x-card>
-            <div class="mb-4 flex items-center justify-between">
-                <h2 class="text-base font-semibold">Hasil terakhir</h2>
-                <a href="{{ route('student.attempts.index') }}"
-                    class="text-sm font-medium text-blue-700 hover:underline">Lihat semua</a>
-            </div>
-            <ul class="divide-y divide-slate-100">
-                @forelse ($recentAttempts as $attempt)
-                    <li class="flex items-start justify-between gap-3 py-3">
-                        <div>
-                            <a href="{{ route('student.attempts.show', $attempt) }}"
-                                class="text-sm font-medium text-blue-700 hover:underline">
-                                {{ $attempt->testVersion->title }}
-                            </a>
-                            <p class="text-xs text-slate-500">
-                                <x-local-time :value="$attempt->finished_at" format="d M Y" />
-                            </p>
+            <x-score-chart :points="$chartPoints" />
+        @endif
+    </x-card>
+
+    <x-card title="Pilih mode tes" class="lg:col-span-2" id="tes-tersedia">
+        <div class="mb-4 grid gap-3 sm:grid-cols-2">
+            @foreach ([
+                    'practice' => ['Practice', 'Latihan singkat dengan pembahasan soal dan penilaian AI.'],
+                    'simulation' => ['Simulation', 'Ujian penuh seperti kondisi sebenarnya.'],
+                ] as $key => [$label, $description])
+                <a href="{{ route('student.dashboard', ['mode' => $key]) }}#tes-tersedia" @if ($mode === $key)
+                aria-current="true" @endif @class([
+                        'rounded-lg border p-3',
+                        'border-blue-600 bg-blue-50' => $mode === $key,
+                        'border-slate-200 bg-white hover:bg-slate-50' => $mode !== $key,
+                    ])>
+                    <p class="font-medium">{{ $label }}</p>
+                    <p class="text-xs text-slate-500">{{ $description }}</p>
+                </a>
+            @endforeach
+        </div>
+        <ul class="divide-y divide-slate-100">
+            @forelse ($testVersions as $testVersion)
+                <li class="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <p class="font-medium">{{ $testVersion->title }}</p>
+                            <x-badge :tone="$testVersion->isPractice() ? 'slate' : 'blue'">{{ $testVersion->kind_label }}</x-badge>
                         </div>
 
-                        <div class="text-right">
-                            <p class="text-lg font-semibold">{{ $attempt->overall_band ?? '—' }}</p>
-                            <x-badge :tone="$attempt->status_tone">{{ $attempt->status_label }}</x-badge>
-                        </div>
-                    </li>
-                @empty
-                    <li class="py-3 text-sm text-slate-500">Belum ada hasil tes.</li>
-                @endforelse
-            </ul>
-        </x-card>
-    </div>
+                        <p class="mt-1 text-sm text-slate-500">
+                            @if ($testVersion->sections->isNotEmpty())
+                                {{ $testVersion->sections->pluck('skill')->map(fn($skill) => ucfirst($skill))->implode(' · ') }}
+                                @if ($testVersion->sections_sum_duration_min)
+                                    · {{ $formatDuration((int) $testVersion->sections_sum_duration_min) }}
+                                @endif
+                            @else
+                                Konten tes sedang disiapkan
+                            @endif
+                        </p>
+                    </div>
+
+                    @if ($startLabel === null)
+                        <form method="POST" action="{{ route('exam.start', $testVersion) }}">
+                            @csrf
+                            <button type="submit"
+                                class="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 sm:w-auto">
+                                Mulai tes
+                            </button>
+                        </form>
+                    @else
+                        <button type="button" disabled
+                            class="cursor-not-allowed rounded-md bg-slate-100 px-4 py-2 text-sm font-medium text-slate-400">
+                            {{ $startLabel }}
+                        </button>
+                    @endif
+                </li>
+            @empty
+                <li class="py-4 text-sm text-slate-500">Belum ada tes {{ $mode === 'practice' ? 'Practice' : 'Simulation' }} yang tersedia.</li>
+            @endforelse
+        </ul>
+    </x-card>
+
+    <x-card class="mb-6">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-base font-semibold">Hasil terakhir</h2>
+            <a href="{{ route('student.attempts.index') }}"
+                class="text-sm font-medium text-blue-700 hover:underline">Lihat semua</a>
+        </div>
+        <ul class="divide-y divide-slate-100">
+            @forelse ($recentAttempts as $attempt)
+                <li class="flex items-start justify-between gap-3 py-3">
+                    <div>
+                        <a href="{{ route('student.attempts.show', $attempt) }}"
+                            class="text-sm font-medium text-blue-700 hover:underline">
+                            {{ $attempt->testVersion->title }}
+                        </a>
+                        <p class="text-xs text-slate-500">
+                            <x-local-time :value="$attempt->finished_at" format="d M Y" />
+                        </p>
+                    </div>
+
+                    <div class="text-right">
+                        <p class="text-lg font-semibold">{{ $attempt->overall_band ?? '—' }}</p>
+                        <x-badge :tone="$attempt->status_tone">{{ $attempt->status_label }}</x-badge>
+                    </div>
+                </li>
+            @empty
+                <li class="py-3 text-sm text-slate-500">Belum ada hasil tes.</li>
+            @endforelse
+        </ul>
+    </x-card>
 </x-layouts.student>

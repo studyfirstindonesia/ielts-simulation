@@ -14,4 +14,21 @@ class AttemptPolicy
             ? Response::allow()
             : Response::denyAsNotFound();
     }
+
+    public function review(User $user, Attempt $attempt): Response
+    {
+        if ((int) $attempt->user_id !== $user->id) {
+            return Response::denyAsNotFound();
+        }
+
+        if (! in_array($attempt->status, ['submitted', 'graded'], true)) {
+            return Response::deny('Pembahasan tersedia setelah tes selesai.');
+        }
+
+        if (! $attempt->testVersion->isPractice()) {
+            return Response::deny('Pembahasan hanya tersedia untuk mode Practice.');
+        }
+
+        return Response::allow();
+    }
 }

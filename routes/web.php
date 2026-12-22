@@ -2,8 +2,10 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Student\AttemptController;
+use App\Http\Controllers\Student\AttemptReviewController;
 use App\Http\Controllers\Student\CertificateController;
 use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\PackageController;
 use App\Http\Controllers\Student\ProfileController;
 use App\Http\Controllers\Student\VoucherRedemptionController;
 use Illuminate\Support\Facades\Route;
@@ -41,8 +43,12 @@ Route::middleware('locale.id')->group(function () {
             ->middleware('throttle:voucher-redeem')
             ->name('student.voucher.store');
 
+        Route::get('/paket', [PackageController::class, 'index'])->name('student.packages.index');
+
         Route::get('/riwayat', [AttemptController::class, 'index'])->name('student.attempts.index');
         Route::get('/riwayat/{attempt}', [AttemptController::class, 'show'])->name('student.attempts.show');
+        Route::get('/riwayat/{attempt}/laporan', [AttemptController::class, 'report'])->name('student.attempts.report');
+        Route::get('/riwayat/{attempt}/pembahasan', AttemptReviewController::class)->name('student.attempts.review');
 
         Route::get('/sertifikat', [CertificateController::class, 'index'])->name('student.certificates.index');
         Route::get('/sertifikat/{certificate}/unduh', [CertificateController::class, 'download'])

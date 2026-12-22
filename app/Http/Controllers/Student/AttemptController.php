@@ -12,7 +12,6 @@ use Illuminate\View\View;
 
 class AttemptController extends Controller
 {
-    /** @var array<string, array{label: string, statuses: list<string>}> */
     private const STATUS_FILTERS = [
         'in_progress' => ['label' => 'Berlangsung', 'statuses' => ['preparing', 'ongoing']],
         'submitted' => ['label' => 'Menunggu penilaian', 'statuses' => ['submitted']],
@@ -42,26 +41,54 @@ class AttemptController extends Controller
     {
         Gate::authorize('view', $attempt);
 
-        if (in_array($attempt->status, ['preparing', 'ongoing'], true)) {
-            return redirect()
-                ->route('student.dashboard')
-                ->with('status', 'Tes ini belum selesai, jadi hasilnya belum tersedia.');
+        if ($this->isUnfinished($attempt)) {
+            return $this->redirectUnfinished();
         }
 
+        return view('student.attempts.show', $this->resultData($attempt));
+    }
+
+    public function report(Request $request, Attempt $attempt): View|RedirectResponse
+    {
+        Gate::authorize('view', $attempt);
+
+        if ($this->isUnfinished($attempt)) {
+            return $this->redirectUnfinished();
+        }
+
+        return view('student.attempts.report', [
+            ...$this->resultData($attempt),
+            'user' => $request->user(),
+        ]);
+    }
+
+    private function isUnfinished(Attempt $attempt): bool
+    {
+        return in_array($attempt->status, ['preparing', 'ongoing'], true);
+    }
+
+    private function redirectUnfinished(): RedirectResponse
+    {
+        return redirect()
+            ->route('student.dashboard')
+            ->with('status', 'Tes ini belum selesai, jadi hasilnya belum tersedia.');
+    }
+
+    private function resultData(Attempt $attempt): array
+    {
         $attempt->load([
             'testVersion',
             'certificate',
             'sections' => fn ($query) => $query->with([
                 'testSection',
-                'evaluations' => fn ($evaluations) => $evaluations
-                    ->where('source', 'human')
-                    ->orderByDesc('id'),
+                'evaluations' => fn ($evaluations) => $evaluations->orderByDesc('id'),
             ]),
         ]);
 
-        return view('student.attempts.show', [
+        return [
             'attempt' => $attempt,
             'sections' => $attempt->sections->sortBy('testSection.order_no')->values(),
-        ]);
+            'usesAiReview' => $attempt->testVersion->usesAiReview(),
+        ];
     }
 }

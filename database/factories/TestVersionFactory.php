@@ -39,4 +39,14 @@ class TestVersionFactory extends Factory
     {
         return $this->state(fn (array $attributes) => ['access' => 'free']);
     }
+
+    public function practice(): static
+    {
+        return $this->state(fn (array $attributes) => ['kind' => 'mini']);
+    }
+
+    public function simulation(): static
+    {
+        return $this->state(fn (array $attributes) => ['kind' => 'full', 'access' => 'paid']);
+    }
 }

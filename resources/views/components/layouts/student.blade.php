@@ -3,6 +3,7 @@
 @php
     $navigation = [
         ['label' => 'Beranda', 'route' => 'student.dashboard', 'active' => 'student.dashboard'],
+        ['label' => 'Paket', 'route' => 'student.packages.index', 'active' => 'student.packages.*'],
         ['label' => 'Voucher', 'route' => 'student.voucher.create', 'active' => 'student.voucher.*'],
         ['label' => 'Riwayat', 'route' => 'student.attempts.index', 'active' => 'student.attempts.*'],
         ['label' => 'Sertifikat', 'route' => 'student.certificates.index', 'active' => 'student.certificates.*'],
