@@ -12,6 +12,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        @media print {
+            .report-toolbar {
+                display: none !important;
+            }
+        }
+
         @page {
             margin: 16mm;
         }
