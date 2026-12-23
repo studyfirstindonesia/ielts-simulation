@@ -1,5 +1,5 @@
 <x-layouts.report :title="'Laporan · ' . $attempt->testVersion->title">
-    <div class="mb-6 flex items-center justify-between gap-3 print:hidden">
+    <div class="report-toolbar mb-6 flex items-center justify-between gap-3">
         <a href="{{ route('student.attempts.show', $attempt) }}" class="text-sm text-slate-500 hover:text-slate-800">←
             Kembali ke hasil</a>
 

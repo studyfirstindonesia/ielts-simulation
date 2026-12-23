@@ -29,7 +29,7 @@ class TestVersion extends Model
     #[Scope]
     protected function availableForStudents(Builder $query): void
     {
-        $query->where('status', 'published')->where('access', 'paid');
+        $query->where('status', 'published');
     }
 
     public function sections(): HasMany
