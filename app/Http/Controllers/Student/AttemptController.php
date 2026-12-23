@@ -39,7 +39,7 @@ class AttemptController extends Controller
 
     public function show(Attempt $attempt): View|RedirectResponse
     {
-        Gate::authorize('view', $attempt);
+        Gate::authorize('viewHistory', $attempt);
 
         if ($this->isUnfinished($attempt)) {
             return $this->redirectUnfinished();
@@ -50,7 +50,7 @@ class AttemptController extends Controller
 
     public function report(Request $request, Attempt $attempt): View|RedirectResponse
     {
-        Gate::authorize('view', $attempt);
+        Gate::authorize('viewHistory', $attempt);
 
         if ($this->isUnfinished($attempt)) {
             return $this->redirectUnfinished();

@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\WebPasswordResetController;
 use App\Http\Controllers\Student\AttemptController;
 use App\Http\Controllers\Student\AttemptReviewController;
 use App\Http\Controllers\Student\CertificateController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\Student\DashboardController;
 use App\Http\Controllers\Student\PackageController;
 use App\Http\Controllers\Student\ProfileController;
 use App\Http\Controllers\Student\VoucherRedemptionController;
+use App\Http\Middleware\EnsureWebLoginHasNotExpired;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -24,18 +26,27 @@ Route::get('/api/openapi.json', function (): BinaryFileResponse {
 })->name('api.openapi');
 
 Route::middleware('locale.id')->group(function () {
-    Route::middleware('guest')->group(function () {
-        Route::get('/login', [LoginController::class, 'create'])->name('login');
-        Route::post('/login', [LoginController::class, 'store'])
+    Route::middleware('guest:web')->group(function () {
+        Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+        Route::post('/login', [AuthenticatedSessionController::class, 'store'])
             ->middleware('throttle:auth-login')
             ->name('login.store');
+        Route::get('/forgot-password', [WebPasswordResetController::class, 'create'])->name('password.request');
+        Route::middleware('throttle:10,1')->group(function () {
+            Route::post('/forgot-password', [WebPasswordResetController::class, 'send'])
+                ->middleware('throttle:password-reset-email')->name('password.email');
+            Route::post('/forgot-password/verify', [WebPasswordResetController::class, 'verify'])->name('password.verify');
+            Route::post('/forgot-password/reset', [WebPasswordResetController::class, 'reset'])->name('password.update');
+        });
+        Route::get('/forgot-password/verify', [WebPasswordResetController::class, 'codeForm'])->name('password.code');
+        Route::get('/forgot-password/reset', [WebPasswordResetController::class, 'resetForm'])->name('password.reset.form');
     });
 
-    Route::post('/logout', [LoginController::class, 'destroy'])
-        ->middleware('auth')
+    Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+        ->middleware('auth:web')
         ->name('logout');
 
-    Route::middleware(['auth', 'auth.session', 'student'])->group(function () {
+    Route::middleware(['auth:web', 'auth.session', EnsureWebLoginHasNotExpired::class, 'student'])->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('student.dashboard');
 
         Route::get('/voucher', [VoucherRedemptionController::class, 'create'])->name('student.voucher.create');

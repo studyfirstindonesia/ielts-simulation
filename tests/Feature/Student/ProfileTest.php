@@ -49,11 +49,11 @@ class ProfileTest extends TestCase
                 'password' => 'PasswordBaru123',
                 'password_confirmation' => 'PasswordBaru123',
             ])
-            ->assertRedirect(route('student.profile.show'))
+            ->assertRedirect(route('login'))
             ->assertSessionHas('status');
 
         $this->assertTrue(Hash::check('PasswordBaru123', $student->fresh()->password));
-        $this->assertAuthenticatedAs($student);
+        $this->assertGuest('web');
     }
 
     public function test_wrong_current_password_is_rejected(): void
@@ -103,6 +103,20 @@ class ProfileTest extends TestCase
                 'password_confirmation' => 'password',
             ])
             ->assertSessionHasErrors('password');
+    }
+
+    public function test_password_with_null_byte_is_rejected_without_changing_password(): void
+    {
+        $student = User::factory()->create();
+        $invalidPassword = "PasswordBaru123\0suffix";
+
+        $this->actingAs($student)->putJson('/profil/password', [
+            'current_password' => 'password',
+            'password' => $invalidPassword,
+            'password_confirmation' => $invalidPassword,
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
+
+        $this->assertTrue(Hash::check('password', $student->fresh()->password));
     }
 
     public function test_validation_messages_are_indonesian_in_student_area(): void

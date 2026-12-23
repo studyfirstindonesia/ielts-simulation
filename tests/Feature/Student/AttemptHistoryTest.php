@@ -189,7 +189,7 @@ class AttemptHistoryTest extends TestCase
     public function test_writing_waiting_for_evaluator_shows_message_and_hides_ai_draft(): void
     {
         $student = User::factory()->create();
-        $testVersion = TestVersion::factory()->create();
+        $testVersion = TestVersion::factory()->simulation()->create();
         $writing = TestSection::factory()->for($testVersion)->create(['skill' => 'writing', 'order_no' => 1]);
         $attempt = Attempt::factory()->for($student)->for($testVersion)->create(['status' => 'submitted']);
         $section = AttemptSection::factory()->for($attempt)->for($writing)->create(['status' => 'submitted']);

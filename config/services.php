@@ -39,4 +39,12 @@ return [
         'admin_number' => env('WHATSAPP_ADMIN_NUMBER'),
     ],
 
+    'studyfirst_social' => [
+        'instagram' => env('STUDYFIRST_INSTAGRAM_URL'),
+        'tiktok' => env('STUDYFIRST_TIKTOK_URL'),
+        'youtube' => env('STUDYFIRST_YOUTUBE_URL'),
+        'linkedin' => env('STUDYFIRST_LINKEDIN_URL'),
+        'facebook' => env('STUDYFIRST_FACEBOOK_URL'),
+    ],
+
 ];

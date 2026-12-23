@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Password::defaults(fn (): Password => Password::min(12)->max(72)->letters()->numbers());
+        Password::defaults(fn (): Password => Password::min(12)->max(72));
 
         RateLimiter::for('auth-login', function (Request $request): array {
             $inputEmail = $request->input('email');

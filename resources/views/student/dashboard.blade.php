@@ -4,12 +4,6 @@
             ($minutes >= 60 ? intdiv($minutes, 60) . ' jam ' : '') . ($minutes % 60 > 0 ? ($minutes % 60) . ' menit' : '')
         );
 
-        $startLabel = match (true) {
-            $packageState !== 'active' => 'Perlu paket aktif',
-            $ongoingAttempt !== null => 'Selesaikan tes berjalan',
-            !Route::has('exam.start') => 'Segera hadir',
-            default => null,
-        };
     @endphp
 
     <div class="mb-8">
@@ -178,7 +172,15 @@
                         </p>
                     </div>
 
-                    @if ($startLabel === null)
+                      @php
+                          $startLabel = match (true) {
+                              $testVersion->access === 'paid' && $packageState !== 'active' => 'Perlu paket aktif',
+                              $ongoingAttempt !== null => 'Selesaikan tes berjalan',
+                              !Route::has('exam.start') => 'Segera hadir',
+                              default => null,
+                          };
+                      @endphp
+                      @if ($startLabel === null)
                         <form method="POST" action="{{ route('exam.start', $testVersion) }}">
                             @csrf
                             <button type="submit"

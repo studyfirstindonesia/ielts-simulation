@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,12 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'phone', 'password', 'role', 'email_verified_at', 'consented_at', 'created_at'])]
+#[Fillable(['name', 'email', 'phone', 'password', 'role', 'consented_at'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements FilamentUser
 {
@@ -30,7 +30,7 @@ class User extends Authenticatable implements FilamentUser
      */
     protected function email(): Attribute
     {
-        return Attribute::make(set: fn(string $value): string => Str::lower(trim($value)));
+        return Attribute::make(set: fn (string $value): string => Str::lower(trim($value)));
     }
 
     protected static function booted(): void
@@ -48,13 +48,7 @@ class User extends Authenticatable implements FilamentUser
         static::updated(function (User $user): void {
             if ($user->wasChanged(['password', 'email', 'role'])) {
                 $user->tokens()->delete();
-                $sessions = DB::table('sessions')->where('user_id', $user->getKey());
-
-                if ((int) Auth::guard('web')->id() === (int) $user->getKey() && request()->hasSession()) {
-                    $sessions->where('id', '!=', request()->session()->getId());
-                }
-
-                $sessions->delete();
+                DB::table('sessions')->where('user_id', $user->getKey())->delete();
                 DB::table('password_reset_tokens')->whereIn('email', [$user->getOriginal('email'), $user->email])->delete();
             }
         });

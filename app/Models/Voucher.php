@@ -48,6 +48,10 @@ class Voucher extends Model
                 throw new VoucherRedemptionException('Voucher ini sudah tidak berlaku.');
             }
 
+            if ($order->items->isEmpty()) {
+                throw new VoucherRedemptionException('Pesanan belum memiliki paket. Silakan hubungi admin.');
+            }
+
             if ($voucher->redeemed_by !== null || $voucher->used_count >= $voucher->max_uses) {
                 throw new VoucherRedemptionException('Voucher ini sudah pernah digunakan.');
             }

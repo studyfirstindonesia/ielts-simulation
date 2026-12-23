@@ -1,3 +1,15 @@
+@php
+    $whatsappNumber = preg_replace('/\D+/', '', (string) config('services.whatsapp.admin_number'));
+    if (str_starts_with($whatsappNumber, '0')) {
+        $whatsappNumber = '62'.substr($whatsappNumber, 1);
+    }
+    $contactUrl = $whatsappNumber !== '' ? 'https://wa.me/'.$whatsappNumber : null;
+    $studentEntryUrl = route(auth()->user()?->role === 'student' ? 'student.dashboard' : 'login');
+    $socialLinks = array_filter(
+        array_merge(config('services.studyfirst_social', []), ['whatsapp' => $contactUrl]),
+        fn (?string $url): bool => $url !== null && str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) !== false,
+    );
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -44,12 +56,7 @@
                         </a>
                     </nav>
 
-                    <button
-                        type="button"
-                        class="inline-flex h-[40px] w-[84px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dadbd5] bg-[#1d7594] px-[14px] py-[8px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[96px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]"
-                    >
-                        Login
-                    </button>
+                    <a href="{{ $studentEntryUrl }}" class="inline-flex h-[40px] w-[84px] cursor-pointer items-center justify-center rounded-[8px] border border-[#dadbd5] bg-[#1d7594] px-[14px] py-[8px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[96px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]">Login</a>
                 </div>
 
                 <button
@@ -74,12 +81,7 @@
                     <a href="#katalog" class="rounded-lg px-3 py-2 font-['Roboto'] text-[15px] font-semibold text-[#202125] hover:bg-slate-50">Katalog</a>
                     <a href="#kontak" class="rounded-lg px-3 py-2 font-['Roboto'] text-[15px] font-semibold text-[#202125] hover:bg-slate-50">Kontak</a>
                     <a href="#faq" class="rounded-lg px-3 py-2 font-['Roboto'] text-[15px] font-semibold text-[#202125] hover:bg-slate-50">FAQ</a>
-                    <button
-                        type="button"
-                        class="mt-2 inline-flex cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-4 py-2.5 font-['Roboto'] text-[15px] font-semibold text-white"
-                    >
-                        Login
-                    </button>
+                    <a href="{{ $studentEntryUrl }}" class="mt-2 inline-flex cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-4 py-2.5 font-['Roboto'] text-[15px] font-semibold text-white">Login</a>
                 </nav>
             </div>
         </header>
@@ -103,18 +105,8 @@
                         </p>
 
                         <div class="flex flex-wrap items-center gap-[12px]">
-                            <button
-                                type="button"
-                                class="inline-flex h-[44px] w-[166px] cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#e8a702] min-[1440px]:h-[48px] min-[1440px]:w-[180px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]"
-                            >
-                                Pilih Paket Simulasi
-                            </button>
-                            <button
-                                type="button"
-                                class="inline-flex h-[46px] w-[140px] cursor-pointer items-center justify-center rounded-[8px] border-2 border-[#1d7594] bg-white px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-[#1d7594] shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-slate-50 min-[1440px]:h-[52px] min-[1440px]:w-[151px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]"
-                            >
-                                Hubungi Admin
-                            </button>
+                            <a href="#katalog" class="inline-flex h-[44px] w-[166px] cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#e8a702] min-[1440px]:h-[48px] min-[1440px]:w-[180px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]">Pilih Paket Simulasi</a>
+                            @if ($contactUrl) <a href="{{ $contactUrl }}" class="inline-flex h-[46px] w-[140px] cursor-pointer items-center justify-center rounded-[8px] border-2 border-[#1d7594] bg-white px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-[#1d7594] shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-slate-50 min-[1440px]:h-[52px] min-[1440px]:w-[151px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]">Hubungi Admin</a> @endif
                         </div>
                     </div>
 
@@ -462,12 +454,7 @@
                                     @endforeach
                                 </ul>
 
-                                <button
-                                    type="button"
-                                    class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]"
-                                >
-                                    Beli Paket
-                                </button>
+                                <a href="{{ route('student.packages.index') }}" class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]">Beli Paket</a>
                             </div>
                         </article>
 
@@ -527,12 +514,7 @@
                                     @endforeach
                                 </ul>
 
-                                <button
-                                    type="button"
-                                    class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]"
-                                >
-                                    Beli Paket
-                                </button>
+                                <a href="{{ route('student.packages.index') }}" class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]">Beli Paket</a>
                             </div>
                         </article>
 
@@ -578,12 +560,7 @@
                                     @endforeach
                                 </ul>
 
-                                <button
-                                    type="button"
-                                    class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]"
-                                >
-                                    Beli Paket
-                                </button>
+                                <a href="{{ route('student.packages.index') }}" class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]">Beli Paket</a>
                             </div>
                         </article>
                     </div>
@@ -607,12 +584,7 @@
                         <p class="text-[15px] font-medium leading-[24px] text-white sm:text-[16px] min-[1440px]:text-[18px] min-[1440px]:leading-[27px]">
                             Konsultasikan Kebutuhanmu Sekarang Juga!
                         </p>
-                        <button
-                            type="button"
-                            class="inline-flex h-[46px] w-[184px] cursor-pointer items-center justify-center rounded-[8px] border-2 border-[#1d7594] bg-white px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-[#1d7594] shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-slate-50 min-[1440px]:h-[52px] min-[1440px]:w-[207px] min-[1440px]:text-[16px]"
-                        >
-                            Hubungi Admin
-                        </button>
+                        @if ($contactUrl) <a href="{{ $contactUrl }}" class="inline-flex h-[46px] w-[184px] cursor-pointer items-center justify-center rounded-[8px] border-2 border-[#1d7594] bg-white px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-[#1d7594] shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-slate-50 min-[1440px]:h-[52px] min-[1440px]:w-[207px] min-[1440px]:text-[16px]">Hubungi Admin</a> @endif
                     </div>
 
                     <div class="flex w-full justify-center self-end lg:pointer-events-none lg:absolute lg:bottom-0 lg:right-0 lg:block lg:h-[380px] lg:w-[602px] xl:h-[390px] xl:w-[618px] min-[1440px]:h-[432px] min-[1440px]:w-[685px]">
@@ -714,40 +686,26 @@
                     </div>
                 </div>
 
+                @if ($socialLinks)
                 <div class="flex flex-col items-start gap-[14px] lg:w-[200px] lg:items-center lg:pt-[36px] min-[1440px]:w-[216px] min-[1440px]:gap-[18px] min-[1440px]:pt-[45px]">
                     <h3 class="text-[18px] font-bold leading-[27px] lg:text-center min-[1440px]:text-[22px] min-[1440px]:leading-[33px]">Connect With Us</h3>
                     <div class="flex items-center gap-[10px] min-[1440px]:gap-[12px]">
-                        <button type="button" aria-label="Instagram" class="cursor-pointer transition hover:opacity-80">
-                            <img src="{{ asset('images/landing/social-instagram.svg') }}" alt="Instagram" class="size-[22px] min-[1440px]:size-[26px]">
-                        </button>
-                        <button type="button" aria-label="WhatsApp" class="cursor-pointer transition hover:opacity-80">
-                            <img src="{{ asset('images/landing/social-whatsapp.svg') }}" alt="WhatsApp" class="size-[22px] min-[1440px]:size-[26px]">
-                        </button>
-                        <button type="button" aria-label="TikTok" class="cursor-pointer transition hover:opacity-80">
-                            <img src="{{ asset('images/landing/social-tiktok.svg') }}" alt="TikTok" class="size-[22px] min-[1440px]:size-[26px]">
-                        </button>
-                        <button type="button" aria-label="YouTube" class="cursor-pointer transition hover:opacity-80">
-                            <img src="{{ asset('images/landing/social-youtube.svg') }}" alt="YouTube" class="size-[22px] min-[1440px]:size-[26px]">
-                        </button>
-                        <button type="button" aria-label="LinkedIn" class="cursor-pointer transition hover:opacity-80">
-                            <img src="{{ asset('images/landing/social-linkedin.svg') }}" alt="LinkedIn" class="size-[22px] min-[1440px]:size-[26px]">
-                        </button>
-                        <button type="button" aria-label="Facebook" class="cursor-pointer transition hover:opacity-80">
-                            <img src="{{ asset('images/landing/social-facebook.svg') }}" alt="Facebook" class="size-[22px] min-[1440px]:size-[26px]">
-                        </button>
+                        @foreach ($socialLinks as $platform => $url)
+                            <a href="{{ $url }}" class="transition hover:opacity-80" aria-label="{{ ucfirst($platform) }}">
+                                <img src="{{ asset('images/landing/social-'.$platform.'.svg') }}" alt="" class="size-[22px] min-[1440px]:size-[26px]">
+                            </a>
+                        @endforeach
                     </div>
                 </div>
+                @endif
 
                 <div class="flex items-center lg:pt-[36px] min-[1440px]:pt-[46px]">
-                    <button
-                        type="button"
-                        class="inline-flex cursor-pointer items-center gap-[12px] transition hover:opacity-90 min-[1440px]:gap-[16px]"
-                    >
+                    @if ($contactUrl)<a href="{{ $contactUrl }}" class="inline-flex cursor-pointer items-center gap-[12px] transition hover:opacity-90 min-[1440px]:gap-[16px]">
                         <span class="inline-flex h-[44px] w-[170px] items-center justify-center rounded-[50px] bg-white px-4 text-[15px] font-semibold leading-[24px] text-[#192a3d] min-[1440px]:h-[52px] min-[1440px]:w-[205px] min-[1440px]:text-[18px] min-[1440px]:leading-[27px]">
                             Butuh bantuan?
                         </span>
                         <img src="{{ asset('images/landing/icon-whatsapp-float.svg') }}" alt="WhatsApp Admin" class="size-[50px] min-[1440px]:size-[62px]">
-                    </button>
+                    </a>@endif
                 </div>
             </div>
 

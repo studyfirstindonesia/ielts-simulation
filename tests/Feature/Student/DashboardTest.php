@@ -95,7 +95,7 @@ class DashboardTest extends TestCase
             ->assertViewHas('packageState', 'none');
     }
 
-    public function test_only_published_paid_test_versions_are_listed(): void
+    public function test_only_published_test_versions_are_listed(): void
     {
         $this->makePublishedTestVersion('IELTS Tersedia A');
         TestVersion::factory()->draft()->create(['title' => 'IELTS Draft X']);
@@ -108,7 +108,7 @@ class DashboardTest extends TestCase
             ->assertSee('IELTS Tersedia A')
             ->assertDontSee('IELTS Draft X')
             ->assertDontSee('IELTS Pensiun Y')
-            ->assertDontSee('IELTS Gratis Z');
+            ->assertSee('IELTS Gratis Z');
     }
 
     public function test_start_button_is_coming_soon_when_exam_route_does_not_exist(): void
