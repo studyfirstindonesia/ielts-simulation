@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Password::defaults(fn (): Password => Password::min(12)->max(72));
+        Password::defaults(fn (): Password => Password::min(12)->max(72)->letters()->numbers());
 
         RateLimiter::for('auth-login', function (Request $request): array {
             $inputEmail = $request->input('email');
@@ -41,13 +41,28 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('voucher-redeem', function (Request $request): array {
+            $key = (string) ($request->user()?->getAuthIdentifier() ?? $request->ip());
+
+            return [
+                Limit::perMinute(5)->by('voucher:'.$key),
+                Limit::perHour(30)->by('voucher-hour:'.$key),
+            ];
+        });
+
         RateLimiter::for('password-reset-email', function (Request $request): Limit {
             $inputEmail = $request->input('email');
 
             return Limit::perHour(5)->by(hash('sha256', is_string($inputEmail) ? strtolower(trim($inputEmail)) : 'invalid'));
         });
 
-        RateLimiter::for('password-update', fn (Request $request): Limit => Limit::perMinute(5)->by((string) $request->user()->getAuthIdentifier()));
+        RateLimiter::for('password-update', function (Request $request): Limit {
+            return Limit::perMinute(5)->by('password:'.($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
+
+        RateLimiter::for('certificate-download', function (Request $request): Limit {
+            return Limit::perMinute(20)->by('certificate:'.($request->user()?->getAuthIdentifier() ?? $request->ip()));
+        });
 
         Event::listen(Login::class, function (Login $event): void {
             if ($event->guard === 'web') {

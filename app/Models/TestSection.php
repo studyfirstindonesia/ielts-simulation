@@ -47,4 +47,23 @@ class TestSection extends Model
     {
         return $this->testVersion()->first();
     }
+
+    public function criteriaLabels(): array
+    {
+        return match ($this->skill) {
+            'writing' => [
+                'Task Achievement / Response',
+                'Coherence and Cohesion',
+                'Lexical Resource',
+                'Grammatical Range and Accuracy',
+            ],
+            'speaking' => [
+                'Fluency and Coherence',
+                'Lexical Resource',
+                'Grammatical Range and Accuracy',
+                'Pronunciation',
+            ],
+            default => [],
+        };
+    }
 }

@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="selfhst:nextcloud-tasks" clip-path="url(#clip0_0_18)">
+<path id="Vector" d="M24 3.75V20.25C24 22.3219 22.3219 24 20.25 24H3.75C1.67812 24 0 22.3219 0 20.25V3.75C0 1.67812 1.67812 0 3.75 0H20.25C22.3219 0 24 1.67812 24 3.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="#1D7594"/>
+<path id="Vector_2" d="M9.94687 17.0438L5.16563 12.2625L6.36094 11.0672L9.94687 14.6531L17.6437 6.95625L18.8391 8.15156L9.94687 17.0438Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_18">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>
