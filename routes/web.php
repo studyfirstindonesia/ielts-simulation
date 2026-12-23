@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Middleware\EnsureWebLoginHasNotExpired;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -12,16 +13,16 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/login', [
         AuthenticatedSessionController::class,
-        'create'
+        'create',
     ])->name('login');
 
     Route::post('/login', [
         AuthenticatedSessionController::class,
-        'store'
+        'store',
     ])->name('login.store');
 
     Route::get('/forgot-password', function () {
-        return "forgot password page";
+        return 'forgot password page';
     })->name('password.request');
 
     // Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
@@ -29,14 +30,14 @@ Route::middleware('guest')->group(function () {
 });
 
 // Halaman yang membutuhkan autentikasi
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', EnsureWebLoginHasNotExpired::class])->group(function () {
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
     Route::post('/logout', [
         AuthenticatedSessionController::class,
-        'destroy'
+        'destroy',
     ])->name('logout');
 
 });

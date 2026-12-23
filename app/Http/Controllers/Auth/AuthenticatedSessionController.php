@@ -21,16 +21,16 @@ class AuthenticatedSessionController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'email'    => ['required', 'string', 'email'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ], [
-            'email.required'    => 'Email wajib diisi.',
-            'email.email'       => 'Format email tidak valid.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $email       = mb_strtolower(trim($validated['email']));
-        $throttleKey = Str::transliterate($email . '|' . $request->ip());
+        $email = mb_strtolower(trim($validated['email']));
+        $throttleKey = Str::transliterate($email.'|'.$request->ip());
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
@@ -40,11 +40,11 @@ class AuthenticatedSessionController extends Controller
         }
 
         $credentials = [
-            'email'    => $email,
+            'email' => $email,
             'password' => $validated['password'],
         ];
 
-        if (! Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::guard('web')->attempt($credentials)) {
             RateLimiter::hit($throttleKey, 60);
 
             return back()
