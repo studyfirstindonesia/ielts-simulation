@@ -238,8 +238,68 @@ class AttemptReviewTest extends TestCase
             ->assertSee('Siswa Laporan')
             ->assertSee($student->email)
             ->assertSee('IELTS Pembahasan Uji')
-            ->assertSee('Overall band')
+            ->assertSee('Overall Band Score')
+            ->assertSee('Pembahasan soal')
+            ->assertSee('Siapa yang berbicara pertama?')
+            ->assertSee('Jawaban benar')
+            ->assertSee('Pembicara pertama adalah resepsionis.')
             ->assertSee('Cetak / simpan sebagai PDF');
+    }
+
+    public function test_report_prints_from_the_result_page_without_opening_a_new_tab(): void
+    {
+        $student = User::factory()->create();
+        $attempt = $this->makeAttemptWithQuestions($student);
+
+        $this->actingAs($student)
+            ->get(route('student.attempts.show', $attempt))
+            ->assertOk()
+            ->assertSee(route('student.attempts.report', $attempt), false)
+            ->assertSee('data-print-report', false)
+            ->assertDontSee('target="_blank"', false)
+            ->assertSee('printWindow.print()', false);
+
+        $this->actingAs($student)
+            ->get(route('student.attempts.report', $attempt))
+            ->assertOk()
+            ->assertSee('data-printable-report', false);
+    }
+
+    public function test_simulation_report_does_not_include_practice_question_explanations(): void
+    {
+        $student = User::factory()->create();
+        $attempt = $this->makeAttemptWithQuestions($student, practice: false);
+
+        $this->actingAs($student)
+            ->get(route('student.attempts.report', $attempt))
+            ->assertOk()
+            ->assertDontSee('Pembahasan soal')
+            ->assertDontSee('Pembicara pertama adalah resepsionis.');
+    }
+
+    public function test_report_displays_pending_evaluator_status_for_writing(): void
+    {
+        $student = User::factory()->create();
+        $testVersion = TestVersion::factory()->simulation()->create();
+        $writing = TestSection::factory()->for($testVersion)->create([
+            'skill' => 'writing',
+            'order_no' => 1,
+        ]);
+        $attempt = Attempt::factory()->for($student)->for($testVersion)->create([
+            'status' => 'submitted',
+            'overall_band' => null,
+        ]);
+        AttemptSection::factory()->for($attempt)->for($writing)->create([
+            'status' => 'submitted',
+            'band_score' => null,
+        ]);
+
+        $this->actingAs($student)
+            ->get(route('student.attempts.report', $attempt))
+            ->assertOk()
+            ->assertSee('Menunggu evaluator')
+            ->assertSee('Jawabanmu sudah diterima dan sedang dinilai evaluator.')
+            ->assertSee('Menunggu semua skill selesai dinilai.');
     }
 
     public function test_report_is_not_found_for_another_students_attempt(): void

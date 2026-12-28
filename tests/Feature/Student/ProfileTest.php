@@ -107,10 +107,33 @@ class ProfileTest extends TestCase
 
     public function test_validation_messages_are_indonesian_in_student_area(): void
     {
-        $this->actingAs(User::factory()->create())
+        $student = User::factory()->create();
+
+        $this->actingAs($student)
             ->put('/profil/password', [])
             ->assertSessionHasErrors([
-                'current_password' => 'Password saat ini wajib diisi.',
+                'current_password' => 'Password lama wajib diisi.',
+                'password' => 'Password baru wajib diisi.',
+            ]);
+
+        $this->actingAs($student)
+            ->put('/profil/password', [
+                'current_password' => 'salah',
+                'password' => 'PasswordBaru123',
+                'password_confirmation' => 'PasswordBaru123',
+            ])
+            ->assertSessionHasErrors([
+                'current_password' => 'Password lama yang dimasukkan tidak sesuai.',
+            ]);
+
+        $this->actingAs($student)
+            ->put('/profil/password', [
+                'current_password' => 'password',
+                'password' => 'PasswordBaru123',
+                'password_confirmation' => 'TidakSama123',
+            ])
+            ->assertSessionHasErrors([
+                'password' => 'Konfirmasi password baru tidak sesuai.',
             ]);
     }
 
