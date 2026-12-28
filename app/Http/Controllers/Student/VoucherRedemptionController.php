@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Exceptions\VoucherRedemptionException;
 use App\Http\Controllers\Controller;
 use App\Models\Voucher;
+use App\Notifications\StudentDashboardNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -35,9 +36,16 @@ class VoucherRedemptionController extends Controller
         $expiresAt = $userPackages->min('expires_at')->copy()->timezone(config('app.display_timezone'))
             ->locale('id')
             ->translatedFormat('d F Y, H:i T');
+        $message = "Paket {$packageNames} aktif sampai {$expiresAt}.";
+
+        $request->user()->notify(new StudentDashboardNotification(
+            'Voucher berhasil digunakan',
+            $message,
+            route('student.dashboard', [], false),
+        ));
 
         return redirect()
             ->route('student.dashboard')
-            ->with('status', "Voucher berhasil digunakan. Paket {$packageNames} aktif sampai {$expiresAt}.");
+            ->with('status', "Voucher berhasil digunakan. {$message}");
     }
 }

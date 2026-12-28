@@ -17,7 +17,7 @@
         </div>
 
         <div class="text-right">
-            <p class="text-3xl font-semibold">{{ $section->band_score ?? '—' }}</p>
+            <p class="text-3xl font-bold text-[#126b72] tabular-nums">{{ $section->band_score !== null ? number_format((float) $section->band_score, 1, ',', '.') : '—' }}</p>
             <p class="text-xs text-slate-500">Band</p>
         </div>
     </div>
@@ -42,7 +42,7 @@
             </dl>
 
             @if ($evaluation->feedback)
-                <div class="mt-4 rounded-md bg-slate-50 p-3">
+                <div class="mt-4 rounded-lg bg-[#f1f8f8] p-3">
                     <p class="text-xs font-medium uppercase tracking-wide text-slate-500">
                         {{ $evaluation->source === 'human' ? 'Feedback evaluator' : 'Feedback AI' }}
                     </p>
@@ -53,6 +53,10 @@
     @elseif ($isEvaluatorGraded && $section->status === 'submitted')
         <p class="mt-4 text-sm text-slate-600">
             {{ $usesAiReview ? 'Jawabanmu sudah diterima dan sedang dinilai.' : 'Jawabanmu sudah diterima dan sedang dinilai evaluator.' }}
+        </p>
+    @elseif ($isEvaluatorGraded && in_array($section->status, ['pending', 'ongoing'], true))
+        <p class="mt-4 text-sm text-slate-600">
+            {{ $usesAiReview ? 'Penilaian Writing/Speaking akan diproses setelah jawaban dikirim.' : 'Writing/Speaking akan dinilai evaluator setelah jawaban dikirim.' }}
         </p>
     @endif
 </x-card>

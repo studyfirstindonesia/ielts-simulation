@@ -23,6 +23,19 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'confirmed', 'different:current_password', Password::defaults()],
+        ], [
+            'current_password.required' => 'Password lama wajib diisi.',
+            'current_password.current_password' => 'Password lama yang dimasukkan tidak sesuai.',
+            'password.required' => 'Password baru wajib diisi.',
+            'password.confirmed' => 'Konfirmasi password baru tidak sesuai.',
+            'password.different' => 'Password baru harus berbeda dari password lama.',
+            'password.min.string' => 'Password baru minimal :min karakter.',
+            'password.max.string' => 'Password baru maksimal :max karakter.',
+            'password.letters' => 'Password baru harus mengandung minimal satu huruf.',
+            'password.numbers' => 'Password baru harus mengandung minimal satu angka.',
+        ], [
+            'current_password' => 'password lama',
+            'password' => 'password baru',
         ]);
 
         $request->user()->update(['password' => $validated['password']]);

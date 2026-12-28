@@ -139,7 +139,7 @@ class DashboardTest extends TestCase
             ->assertSee('Selesaikan tes berjalan');
     }
 
-    public function test_recent_results_show_latest_three_finished_attempts_only(): void
+    public function test_recent_results_show_all_finished_attempts_only(): void
     {
         $student = User::factory()->create();
 
@@ -156,12 +156,10 @@ class DashboardTest extends TestCase
         $this->actingAs($student)
             ->get('/dashboard')
             ->assertOk()
-            ->assertViewHas('recentAttempts', fn ($attempts) => $attempts->count() === 3)
-            ->assertSee('Hasil D')
-            ->assertSee('Hasil C')
-            ->assertSee('Hasil B')
-            ->assertSee('6.5')
-            ->assertSee('Selesai dinilai');
+            ->assertViewHas('recentAttempts', fn ($attempts) => $attempts->count() === 4)
+            ->assertDontSee('Lihat semua')
+            ->assertSee('6,5')
+            ->assertSee('Selesai');
     }
 
     public function test_dashboard_does_not_run_n_plus_one_queries(): void
@@ -226,19 +224,31 @@ class DashboardTest extends TestCase
             ->assertViewHas('scoreSummary', fn (array $summary) => $summary['count'] === 1 && $summary['best'] === 6.0);
     }
 
-    public function test_chart_is_limited_to_ten_latest_points_but_summary_counts_all(): void
+    public function test_chart_shows_all_points_and_supports_monthly_filter(): void
     {
         $student = User::factory()->create();
 
-        foreach (range(1, 12) as $index) {
-            Attempt::factory()->for($student)->graded(6.0)
-                ->create(['finished_at' => now()->subDays(20 - $index)]);
+        Attempt::factory()->for($student)->graded(6.0)
+            ->create(['finished_at' => now()->startOfMonth()->subMonths(1)->addDays(2)]);
+
+        foreach (range(1, 11) as $index) {
+            Attempt::factory()->for($student)->graded(6.5)
+                ->create(['finished_at' => now()->startOfMonth()->addDays($index - 1)]);
         }
+
+        $currentMonth = now()->format('Y-m');
 
         $this->actingAs($student)
             ->get('/dashboard')
-            ->assertViewHas('chartPoints', fn (array $points) => count($points) === 10)
+            ->assertOk()
+            ->assertViewHas('chartPoints', fn (array $points) => count($points) === 12)
             ->assertViewHas('scoreSummary', fn (array $summary) => $summary['count'] === 12);
+
+        $this->actingAs($student)
+            ->get('/dashboard?chart_month=' . $currentMonth)
+            ->assertOk()
+            ->assertViewHas('selectedChartMonth', $currentMonth)
+            ->assertViewHas('chartPoints', fn (array $points) => count($points) === 11);
     }
 
     public function test_dashboard_defaults_to_simulation_mode(): void
