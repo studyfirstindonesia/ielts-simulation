@@ -34,7 +34,7 @@
                     <div class="flex shrink-0 items-center gap-2 sm:gap-4">
                         <x-student-notifications />
 
-                        <details class="group relative">
+                        <details class="group relative" data-header-popup>
                             <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full py-1 pl-1 pr-1.5 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126b72] sm:gap-2.5 sm:pr-2">
                                 <span class="grid size-9 shrink-0 place-items-center rounded-full bg-[#d9eeee] text-sm font-bold text-[#126b72]">{{ $profileInitials }}</span>
                                 <span class="hidden max-w-36 truncate text-sm font-semibold text-slate-700 sm:block">{{ auth()->user()->name }}</span>
@@ -92,5 +92,38 @@
                 {{ $slot }}
             </main>
         </div>
+
+        <script>
+            (() => {
+                const popups = Array.from(document.querySelectorAll('details[data-header-popup]'));
+                if (!popups.length) return;
+
+                popups.forEach((popup) => {
+                    popup.addEventListener('toggle', () => {
+                        if (!popup.open) return;
+                        popups.forEach((other) => {
+                            if (other !== popup) {
+                                other.open = false;
+                            }
+                        });
+                    });
+                });
+
+                document.addEventListener('click', (event) => {
+                    popups.forEach((popup) => {
+                        if (popup.open && !popup.contains(event.target)) {
+                            popup.open = false;
+                        }
+                    });
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key !== 'Escape') return;
+                    popups.forEach((popup) => {
+                        popup.open = false;
+                    });
+                });
+            })();
+        </script>
     </body>
 </html>

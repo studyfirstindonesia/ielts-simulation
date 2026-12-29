@@ -1,4 +1,4 @@
-<details class="group relative">
+<details class="group relative" data-header-popup>
     <summary
         class="relative grid size-11 cursor-pointer list-none place-items-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#126b72]"
         aria-label="Notifikasi{{ $unreadCount > 0 ? ', ' . $unreadCount . ' belum dibaca' : '' }}"
