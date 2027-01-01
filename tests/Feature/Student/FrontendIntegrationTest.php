@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Student;
 
+use App\Models\Package;
 use App\Models\TestVersion;
 use App\Models\User;
 use App\Notifications\PasswordResetCode;
@@ -19,6 +20,8 @@ class FrontendIntegrationTest extends TestCase
         $this->withoutVite();
         config(['services.whatsapp.admin_number' => '08123456789']);
         $this->seed(ReadingMiniTestSeeder::class);
+        Package::factory()->create(['name' => 'Paket Reading aktif', 'price' => 50000]);
+        Package::factory()->inactive()->create(['name' => 'Paket tersembunyi']);
         $student = User::factory()->create(['password' => 'Password123456']);
         $credentials = ['email' => $student->email, 'password' => 'Password123456'];
         $test = TestVersion::query()->sole();
@@ -26,9 +29,12 @@ class FrontendIntegrationTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('href="'.route('login').'"', false)
             ->assertSee('href="'.route('student.packages.index').'"', false)
+            ->assertSee('href="'.route('student.dashboard', ['mode' => 'practice']).'#mulai-ujian"', false)
+            ->assertSee('Paket Reading aktif')->assertSee('Rp 50.000')->assertDontSee('Paket tersembunyi')
             ->assertSee('href="https://wa.me/628123456789"', false);
+        $this->get('/dashboard?mode=practice')->assertRedirect('/login');
         $this->get('/login')->assertOk()->assertSee('Masuk ke Akun Anda');
-        $this->post('/login', $credentials)->assertRedirect('/dashboard');
+        $this->post('/login', $credentials)->assertRedirect('/dashboard?mode=practice');
         $this->get('/dashboard?mode=practice')->assertOk()->assertSee($test->title);
 
         $token = $this->postJson('/api/v1/auth/login', $credentials)->assertOk()->json('data.token');
@@ -39,6 +45,10 @@ class FrontendIntegrationTest extends TestCase
         $this->postJson("/api/v1/attempts/{$id}/answers", ['question_id' => $question->id, 'answer_text' => 'B'])
             ->assertOk();
         $this->postJson("/api/v1/attempts/{$id}/submit")->assertOk()->assertJsonPath('data.sections.0.raw_score', 1);
+        $notification = $student->unreadNotifications()->sole();
+        $this->get('/dashboard?mode=practice')->assertOk()->assertSee('Hasil ujian sudah dinilai');
+        $this->post(route('student.notifications.open', $notification->id))->assertRedirect("/riwayat/{$id}");
+        $this->assertNotNull($notification->fresh()->read_at);
         $this->get("/riwayat/{$id}")->assertOk()->assertSee('Skor mentah');
     }
 

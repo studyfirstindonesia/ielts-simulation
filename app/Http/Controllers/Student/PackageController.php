@@ -16,11 +16,9 @@ class PackageController extends Controller
         $whatsappNumber = $this->whatsappNumber();
 
         $items = Package::query()
-            ->where('is_active', true)
-            ->orderBy('price')
-            ->orderBy('id')
+            ->availableInCatalog()
             ->get()
-            ->map(fn(Package $package): array => [
+            ->map(fn (Package $package): array => [
                 'package' => $package,
                 'whatsappUrl' => $whatsappNumber === null
                     ? null
@@ -42,7 +40,7 @@ class PackageController extends Controller
             return null;
         }
 
-        return str_starts_with($number, '0') ? '62' . substr($number, 1) : $number;
+        return str_starts_with($number, '0') ? '62'.substr($number, 1) : $number;
     }
 
     private function whatsappUrl(string $number, Package $package, User $user): string
@@ -50,8 +48,8 @@ class PackageController extends Controller
         $price = number_format((float) $package->price, 0, ',', '.');
 
         $message = "Halo admin, saya {$user->name} ({$user->email}) ingin membeli {$package->name} "
-            . "seharga Rp {$price}. Mohon info pembayarannya.";
+            ."seharga Rp {$price}. Mohon info pembayarannya.";
 
-        return 'https://wa.me/' . $number . '?text=' . rawurlencode($message);
+        return 'https://wa.me/'.$number.'?text='.rawurlencode($message);
     }
 }

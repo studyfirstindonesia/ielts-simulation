@@ -2,16 +2,31 @@
 
 namespace App\Models;
 
+use App\Notifications\StudentDashboardNotification;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-
 class Attempt extends Model
 {
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        static::updated(function (Attempt $attempt): void {
+            if (! $attempt->wasChanged('status') || $attempt->status !== 'graded' || $attempt->user === null) {
+                return;
+            }
+
+            $attempt->user->notify(new StudentDashboardNotification(
+                'Hasil ujian sudah dinilai',
+                "Hasil {$attempt->testVersion->title} sudah tersedia untuk dilihat.",
+                route('student.attempts.show', $attempt, false),
+            ));
+        });
+    }
 
     public $timestamps = false;
 

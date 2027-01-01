@@ -115,17 +115,11 @@
                         </p>
 
                         <p class="max-w-[500px] text-[14px] font-normal leading-[22px] text-white sm:text-[15px] min-[1440px]:max-w-[640px] min-[1440px]:text-[18px] min-[1440px]:leading-[27px]">
-                            Take control of your IELTS preparation. Our Free Mini Practice helps you stay consistent with 3 tests per month, personalized feedback, and a clear view of your score improvement. So, you can hit your goals with confidence.
+                            Lihat mini-test Reading gratis dan pantau hasil latihan di dashboard peserta.
                         </p>
 
                         <div class="mt-1 flex flex-wrap items-center gap-[12px]">
-                            <button
-                                type="button"
-                                data-open-free-modal
-                                class="inline-flex h-[44px] w-[166px] cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-black shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#e8a702] min-[1440px]:h-[48px] min-[1440px]:w-[180px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]"
-                            >
-                                Try Free Practice
-                            </button>
+                            <a href="{{ route('student.dashboard', ['mode' => 'practice']) }}#mulai-ujian" data-open-free-modal class="inline-flex h-[44px] w-[166px] cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-black shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#e8a702] min-[1440px]:h-[48px] min-[1440px]:w-[180px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]">Try Free Practice</a>
                             @if ($contactUrl)
                                 <a
                                     href="{{ $contactUrl }}"
@@ -133,13 +127,7 @@
                                 >
                                     Hubungi Admin
                                 </a>
-                            @else
-                                <button
-                                    type="button"
-                                    class="inline-flex h-[46px] w-[140px] cursor-pointer items-center justify-center rounded-[8px] border-2 border-[#1d7594] bg-white px-[14px] py-[10px] font-['Roboto'] text-[14px] font-semibold leading-[22px] tracking-[0.15px] text-[#1d7594] shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-slate-50 min-[1440px]:h-[52px] min-[1440px]:w-[151px] min-[1440px]:px-[17px] min-[1440px]:py-[12px] min-[1440px]:text-[16px] min-[1440px]:leading-[24px]"
-                                >
-                                    Hubungi Admin
-                                </button>
+
                             @endif
                         </div>
                     </div>
@@ -420,13 +408,7 @@
                                 </div>
 
                                 <div class="pt-[18px]">
-                                    <button
-                                        type="button"
-                                        data-open-free-modal
-                                        class="inline-flex h-[42px] w-full cursor-pointer items-center justify-center rounded-[8px] {{ $section['buttonBg'] }} font-['Roboto'] text-[14px] font-semibold leading-[20px] text-white shadow-[0px_4px_10px_rgba(0,0,0,0.15)] transition"
-                                    >
-                                        Free Practice
-                                    </button>
+                                    <a href="{{ route('student.dashboard', ['mode' => 'practice']) }}#mulai-ujian" data-open-free-modal class="inline-flex h-[42px] w-full cursor-pointer items-center justify-center rounded-[8px] {{ $section['buttonBg'] }} font-['Roboto'] text-[14px] font-semibold leading-[20px] text-white shadow-[0px_4px_10px_rgba(0,0,0,0.15)] transition">Free Practice</a>
                                 </div>
                             </article>
                         @endforeach
@@ -471,12 +453,7 @@
                                 </div>
                             </div>
 
-                            <button
-                                type="button"
-                                class="mt-2 inline-flex h-[46px] cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] px-[22px] font-['Roboto'] text-[14px] font-semibold leading-[20px] text-[#192a3d] shadow-[0px_4px_14px_rgba(0,0,0,0.2)] transition hover:bg-[#e8a702] min-[1440px]:h-[48px] min-[1440px]:px-[24px] min-[1440px]:text-[15px]"
-                            >
-                                Start January Full Test
-                            </button>
+                            <a href="{{ route('student.dashboard', ['mode' => 'simulation']) }}#mulai-ujian" class="mt-2 inline-flex h-[46px] cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] px-[22px] font-['Roboto'] text-[14px] font-semibold leading-[20px] text-[#192a3d] shadow-[0px_4px_14px_rgba(0,0,0,0.2)] transition hover:bg-[#e8a702] min-[1440px]:h-[48px] min-[1440px]:px-[24px] min-[1440px]:text-[15px]">Lihat Simulasi</a>
                         </div>
 
                         <div class="grid grid-cols-1 gap-[16px] sm:grid-cols-2 lg:col-span-6 min-[1440px]:gap-[20px]">
@@ -515,172 +492,23 @@
                     </div>
 
                     <div class="mx-auto grid max-w-[1284px] grid-cols-1 items-end justify-items-center gap-8 lg:grid-cols-3 lg:gap-[24px] min-[1440px]:gap-[37px]">
-                        {{-- Package 1: Practice Starter Pack (403 x 670) --}}
-                        <article data-reveal class="reveal reveal-delay-1 flex h-full w-full max-w-[403px] flex-col overflow-hidden rounded-[20px] border border-[#cdcdcd] bg-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-1.5 lg:min-h-[630px] min-[1440px]:min-h-[670px]">
-                            <div
-                                class="relative shrink-0 min-h-[212px] overflow-hidden rounded-[20px] px-[22px] pb-[24px] pt-[32px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] min-[1440px]:min-h-[232px] min-[1440px]:pt-[35px]"
-                                style="background-image: linear-gradient(229.29deg, rgb(38, 122, 135) 13.69%, rgb(59, 171, 187) 78.81%);"
-                            >
-                                <img
-                                    src="{{ asset('images/landing/card-badge-corner.svg') }}"
-                                    alt=""
-                                    class="pointer-events-none absolute right-[12px] top-[10px] h-[89px] w-[80px]"
-                                >
-
-                                <div class="relative z-10 flex flex-col gap-[13px]">
-                                    <span class="inline-flex h-[22px] w-fit items-center justify-center rounded-[12px] bg-white/40 px-3 text-[10px] font-bold leading-[18px] text-white">
-                                        Mode Practice
-                                    </span>
-                                    <h3 class="text-[22px] font-bold leading-[33px] text-white min-[1440px]:text-[26px] min-[1440px]:leading-[39px]">Practice Starter Pack</h3>
-                                    <img src="{{ asset('images/landing/card-divider.svg') }}" alt="" class="h-px w-full">
+                        @forelse ($packages as $package)
+                            <article data-reveal class="reveal flex h-full w-full max-w-[403px] flex-col overflow-hidden rounded-[20px] border border-[#cdcdcd] bg-white shadow-lg">
+                                <div class="bg-gradient-to-br from-[#39a3af] to-[#197a85] px-6 py-8 text-white">
+                                    <h3 class="text-[22px] font-bold">{{ $package->name }}</h3>
+                                    <p class="mt-4 border-t border-white/25 pt-4 text-3xl font-bold">
+                                        Rp {{ number_format((float) $package->price, 0, ',', '.') }}
+                                    </p>
                                 </div>
-
-                                <div class="relative z-10 mt-[20px] flex items-center gap-[11px] font-bold text-white min-[1440px]:mt-[25px]">
-                                    <span class="text-[30px] leading-[44px] sm:text-[34px] sm:leading-[50px] min-[1440px]:text-[38px] min-[1440px]:leading-[57px]">RP 75.000</span>
-                                    <span class="text-[18px] leading-[27px] sm:text-[20px] sm:leading-[30px] min-[1440px]:text-[22px] min-[1440px]:leading-[33px]">/ Paket</span>
+                                <div class="flex flex-1 flex-col gap-4 p-6">
+                                    <p>{{ $package->max_attempts }} kali percobaan tes</p>
+                                    <p>Berlaku {{ $package->active_days }} hari</p>
+                                    <a href="{{ route('student.packages.index') }}" class="mt-auto inline-flex justify-center rounded-lg bg-[#1d7594] px-4 py-3 font-semibold text-white hover:bg-[#17607a]">Beli Paket</a>
                                 </div>
-                            </div>
-
-                            <div class="flex flex-1 flex-col justify-between px-[20px] pb-[36px] pt-[30px] min-[1440px]:pb-[44px] min-[1440px]:pt-[34px]">
-                                <ul class="flex flex-col gap-[18px] min-[1440px]:gap-[20px]">
-                                    @foreach ([
-                                        'Akses Mode Practice (4 Skill)',
-                                        'Waktu fleksibel & fitur pause',
-                                        'Pilih latihan per bagian soal',
-                                        'Pembahasan & kunci jawaban lengkap',
-                                        'Masa Aktif 30 Hari',
-                                    ] as $feature)
-                                        <li class="flex items-center gap-[12px]">
-                                            <img src="{{ asset('images/landing/icon-check-task.svg') }}" alt="" class="size-[22px] shrink-0 min-[1440px]:size-[24px]">
-                                            <span class="text-[15px] font-medium leading-[21px] text-[#353535] min-[1440px]:text-[16px]">{{ $feature }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-
-                                <a
-                                    href="{{ route('student.packages.index') }}"
-                                    class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]"
-                                >
-                                    Beli Paket
-                                </a>
-                            </div>
-                        </article>
-
-                        {{-- Package 2: Complete Mastery Bundle (403 x 703) --}}
-                        <article data-reveal class="reveal reveal-delay-2 relative flex h-full w-full max-w-[403px] flex-col rounded-[20px] border border-[#cdcdcd] bg-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-1.5 lg:min-h-[660px] min-[1440px]:min-h-[703px]">
-                            <div class="absolute -top-[16px] left-1/2 z-20 inline-flex h-[30px] w-[137px] -translate-x-1/2 rotate-[2.74deg] items-center justify-center gap-[10px] rounded-[20px] border border-white bg-[#f37021] shadow-sm">
-                                <img src="{{ asset('images/landing/icon-star.svg') }}" alt="" class="size-[16px]">
-                                <span class="text-[12px] font-bold leading-[24px] text-white">BEST SELLER</span>
-                            </div>
-
-                            <div
-                                class="relative shrink-0 min-h-[245px] overflow-hidden rounded-[20px] px-[22px] pb-[24px] pt-[44px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] min-[1440px]:min-h-[265px] min-[1440px]:pt-[50px]"
-                                style="background-image: linear-gradient(227.52deg, rgb(0, 105, 169) -32.15%, rgb(111, 85, 196) 97.69%);"
-                            >
-                                <img
-                                    src="{{ asset('images/landing/card-badge-corner.svg') }}"
-                                    alt=""
-                                    class="pointer-events-none absolute right-[12px] top-[10px] h-[89px] w-[80px]"
-                                >
-
-                                <div class="relative z-10 flex flex-col gap-[13px]">
-                                    <span class="inline-flex h-[22px] w-fit items-center justify-center rounded-[12px] bg-white/40 px-3 text-[10px] font-bold leading-[18px] text-white">
-                                        Practice + Simulation
-                                    </span>
-                                    <h3 class="text-[22px] font-bold leading-[33px] text-white min-[1440px]:text-[26px] min-[1440px]:leading-[39px]">Complete Mastery Bundle</h3>
-                                    <img src="{{ asset('images/landing/card-divider.svg') }}" alt="" class="h-px w-full">
-                                </div>
-
-                                <div class="relative z-10 mt-[20px]">
-                                    <div class="flex items-center gap-[10px]">
-                                        <span class="text-[16px] font-semibold leading-[24px] text-white line-through min-[1440px]:text-[18px] min-[1440px]:leading-[27px]">RP 200.000</span>
-                                        <span class="inline-flex h-[26px] w-[103px] items-center justify-center rounded-[20px] bg-[#9ee1af]/30 text-[10px] font-bold leading-[18px] text-[#46ff9d]">
-                                            Diskon Bundling
-                                        </span>
-                                    </div>
-                                    <div class="flex items-center gap-[11px] font-bold text-white">
-                                        <span class="text-[30px] leading-[44px] sm:text-[34px] sm:leading-[50px] min-[1440px]:text-[38px] min-[1440px]:leading-[57px]">RP 165.000</span>
-                                        <span class="text-[18px] leading-[27px] sm:text-[20px] sm:leading-[30px] min-[1440px]:text-[22px] min-[1440px]:leading-[33px]">/ Paket</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-1 flex-col justify-between px-[20px] pb-[36px] pt-[28px] min-[1440px]:pb-[44px] min-[1440px]:pt-[32px]">
-                                <ul class="flex flex-col gap-[18px] min-[1440px]:gap-[20px]">
-                                    @foreach ([
-                                        'Semua fitur Mode Practice (5x attempt)',
-                                        'Semua fitur Mode Simulation (3x attempt)',
-                                        'Laporan & Analisis Band Score lengkap',
-                                        'Prioritas bantuan kendala via admin',
-                                        'Sertifikat hasil simulasi digital',
-                                        'Masa Aktif 60 Hari',
-                                    ] as $feature)
-                                        <li class="flex items-center gap-[12px]">
-                                            <img src="{{ asset('images/landing/icon-check-task.svg') }}" alt="" class="size-[22px] shrink-0 min-[1440px]:size-[24px]">
-                                            <span class="text-[15px] font-medium leading-[21px] text-[#353535] min-[1440px]:text-[16px]">{{ $feature }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-
-                                <a
-                                    href="{{ route('student.packages.index') }}"
-                                    class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]"
-                                >
-                                    Beli Paket
-                                </a>
-                            </div>
-                        </article>
-
-                        {{-- Package 3: Simulation Pro Pack (403 x 670) --}}
-                        <article data-reveal class="reveal reveal-delay-3 flex h-full w-full max-w-[403px] flex-col overflow-hidden rounded-[20px] border border-[#cdcdcd] bg-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:-translate-y-1.5 lg:min-h-[630px] min-[1440px]:min-h-[670px]">
-                            <div
-                                class="relative shrink-0 min-h-[212px] overflow-hidden rounded-[20px] px-[22px] pb-[24px] pt-[32px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] min-[1440px]:min-h-[232px] min-[1440px]:pt-[35px]"
-                                style="background-image: linear-gradient(208.03deg, rgb(232, 167, 2) 15.69%, rgb(237, 192, 79) 75.98%);"
-                            >
-                                <img
-                                    src="{{ asset('images/landing/card-badge-corner.svg') }}"
-                                    alt=""
-                                    class="pointer-events-none absolute right-[12px] top-[10px] h-[89px] w-[80px]"
-                                >
-
-                                <div class="relative z-10 flex flex-col gap-[13px]">
-                                    <span class="inline-flex h-[22px] w-fit items-center justify-center rounded-[12px] bg-white/40 px-3 text-[10px] font-bold leading-[18px] text-white">
-                                        Mode Simulation
-                                    </span>
-                                    <h3 class="text-[22px] font-bold leading-[33px] text-white min-[1440px]:text-[26px] min-[1440px]:leading-[39px]">Simulation Pro Pack</h3>
-                                    <img src="{{ asset('images/landing/card-divider.svg') }}" alt="" class="h-px w-full">
-                                </div>
-
-                                <div class="relative z-10 mt-[20px] flex items-center gap-[11px] font-bold text-white min-[1440px]:mt-[25px]">
-                                    <span class="text-[30px] leading-[44px] sm:text-[34px] sm:leading-[50px] min-[1440px]:text-[38px] min-[1440px]:leading-[57px]">RP 125.000</span>
-                                    <span class="text-[18px] leading-[27px] sm:text-[20px] sm:leading-[30px] min-[1440px]:text-[22px] min-[1440px]:leading-[33px]">/ Paket</span>
-                                </div>
-                            </div>
-
-                            <div class="flex flex-1 flex-col justify-between px-[20px] pb-[36px] pt-[30px] min-[1440px]:pb-[44px] min-[1440px]:pt-[34px]">
-                                <ul class="flex flex-col gap-[18px] min-[1440px]:gap-[20px]">
-                                    @foreach ([
-                                        'Akses Full Simulation (4 Skill berurutan)',
-                                        'Strict timer 2 jam 40 menit seperti test asli',
-                                        'Estimasi prediksi Band Score otomatis',
-                                        'Sertifikat hasil simulasi digital',
-                                        'Masa Aktif 45 Hari',
-                                    ] as $feature)
-                                        <li class="flex items-center gap-[12px]">
-                                            <img src="{{ asset('images/landing/icon-check-task.svg') }}" alt="" class="size-[22px] shrink-0 min-[1440px]:size-[24px]">
-                                            <span class="text-[15px] font-medium leading-[21px] text-[#353535] min-[1440px]:text-[16px]">{{ $feature }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-
-                                <a
-                                    href="{{ route('student.packages.index') }}"
-                                    class="mx-auto mt-8 inline-flex h-[46px] w-[240px] cursor-pointer items-center justify-center rounded-[8px] bg-[#1d7594] px-[17px] py-[12px] font-['Roboto'] text-[15px] font-semibold leading-[24px] tracking-[0.15px] text-white shadow-[0px_1px_20px_0px_rgba(0,0,0,0.25)] transition hover:bg-[#17607a] min-[1440px]:h-[48px] min-[1440px]:w-[259px] min-[1440px]:text-[16px]"
-                                >
-                                    Beli Paket
-                                </a>
-                            </div>
-                        </article>
+                            </article>
+                        @empty
+                            <p class="col-span-full text-sm text-slate-600">Belum ada paket aktif.</p>
+                        @endforelse
                     </div>
                 </div>
             </section>
@@ -978,16 +806,7 @@
                             </span>
                             <img src="{{ asset('images/landing/icon-whatsapp-float.svg') }}" alt="WhatsApp Admin" class="size-[50px] min-[1440px]:size-[62px]">
                         </a>
-                    @else
-                        <button
-                            type="button"
-                            class="inline-flex cursor-pointer items-center gap-[12px] transition hover:opacity-90 min-[1440px]:gap-[16px]"
-                        >
-                            <span class="inline-flex h-[44px] w-[170px] items-center justify-center rounded-[50px] bg-white px-4 text-[15px] font-semibold leading-[24px] text-[#192a3d] min-[1440px]:h-[52px] min-[1440px]:w-[205px] min-[1440px]:text-[18px] min-[1440px]:leading-[27px]">
-                                Butuh bantuan?
-                            </span>
-                            <img src="{{ asset('images/landing/icon-whatsapp-float.svg') }}" alt="WhatsApp Admin" class="size-[50px] min-[1440px]:size-[62px]">
-                        </button>
+
                     @endif
                 </div>
             </div>
@@ -1018,10 +837,10 @@
                 >
                     <div class="relative z-10 flex flex-col gap-3">
                         <h2 id="free-test-modal-title" class="text-[24px] font-bold leading-[32px] sm:text-[28px] sm:leading-[38px]">
-                            Lengkapi data dirimu dulu, ya!
+                            Latihan Reading gratis
                         </h2>
                         <p class="text-[14px] font-normal leading-[21px] text-white/95 sm:text-[15px]">
-                            Setelah itu kamu bisa langsung mengerjakan test gratisnya.
+                            Lihat latihan yang tersedia di dashboard peserta.
                         </p>
                     </div>
 
@@ -1047,92 +866,15 @@
                         </svg>
                     </button>
 
-                    <form data-free-test-form class="mt-4 flex flex-col gap-5">
-                        <div class="flex flex-col gap-2">
-                            <label for="lead_name" class="text-[14px] font-bold text-[#192a3d]">
-                                Nama Lengkap
-                            </label>
-                            <input
-                                id="lead_name"
-                                name="name"
-                                type="text"
-                                placeholder="Tuliskan nama lengkap kamu"
-                                class="h-[46px] w-full rounded-[8px] border border-[#dadbd5] bg-white px-4 text-[14px] text-[#353535] placeholder:text-[#9a9a9a] focus:border-[#1d7594] focus:outline-none"
-                            >
-                        </div>
-
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div class="flex flex-col gap-2">
-                                <label for="lead_email" class="text-[14px] font-bold text-[#192a3d]">
-                                    Email
-                                </label>
-                                <input
-                                    id="lead_email"
-                                    name="email"
-                                    type="email"
-                                    placeholder="contoh@gmail.com"
-                                    class="h-[46px] w-full rounded-[8px] border border-[#dadbd5] bg-white px-4 text-[14px] text-[#353535] placeholder:text-[#9a9a9a] focus:border-[#1d7594] focus:outline-none"
-                                >
-                            </div>
-
-                            <div class="flex flex-col gap-2">
-                                <label for="lead_phone" class="text-[14px] font-bold text-[#192a3d]">
-                                    No. Telepon
-                                </label>
-                                <input
-                                    id="lead_phone"
-                                    name="phone"
-                                    type="tel"
-                                    placeholder="08xxxxxxxxxxx"
-                                    class="h-[46px] w-full rounded-[8px] border border-[#dadbd5] bg-white px-4 text-[14px] text-[#353535] placeholder:text-[#9a9a9a] focus:border-[#1d7594] focus:outline-none"
-                                >
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <div class="flex flex-col gap-2">
-                                <label for="lead_education" class="text-[14px] font-bold text-[#192a3d]">
-                                    Pendidikan
-                                </label>
-                                <select
-                                    id="lead_education"
-                                    name="education"
-                                    class="h-[46px] w-full rounded-[8px] border border-[#dadbd5] bg-white px-3 text-[14px] text-[#353535] focus:border-[#1d7594] focus:outline-none"
-                                >
-                                    <option value="">Pilih pendidikan</option>
-                                    <option value="sma">SMA / SMK</option>
-                                    <option value="d3">D3</option>
-                                    <option value="s1">S1</option>
-                                    <option value="s2">S2 / S3</option>
-                                    <option value="umum">Umum</option>
-                                </select>
-                            </div>
-
-                            <div class="flex flex-col gap-2">
-                                <label for="lead_goal" class="text-[14px] font-bold text-[#192a3d]">
-                                    Tujuan ikut IELTS
-                                </label>
-                                <select
-                                    id="lead_goal"
-                                    name="goal"
-                                    class="h-[46px] w-full rounded-[8px] border border-[#dadbd5] bg-white px-3 text-[14px] text-[#353535] focus:border-[#1d7594] focus:outline-none"
-                                >
-                                    <option value="">Pilih tujuan</option>
-                                    <option value="studi">Studi / Beasiswa</option>
-                                    <option value="karier">Pekerjaan / Karier</option>
-                                    <option value="imigrasi">Imigrasi</option>
-                                    <option value="latihan">Evaluasi Kemampuan</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <button
-                            type="submit"
-                            class="mt-2 inline-flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#fdc433] font-['Roboto'] text-[15px] font-bold text-[#192a3d] shadow-[0px_4px_12px_rgba(0,0,0,0.12)] transition hover:bg-[#e8a702]"
-                        >
-                            Mulai Test
-                        </button>
-                    </form>
+                    <div class="mt-8 flex flex-col items-start gap-4">
+                        <p class="text-sm leading-relaxed text-slate-700">
+                            Masuk dengan akun peserta untuk melihat latihan Reading gratis di mode Practice.
+                        </p>
+                        <a href="{{ route('student.dashboard', ['mode' => 'practice']) }}#mulai-ujian"
+                           class="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#fdc433] px-4 font-bold text-[#192a3d] hover:bg-[#e8a702]">
+                            Lihat latihan gratis
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1154,6 +896,7 @@
                         { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
                     );
 
+                    document.documentElement.classList.add('has-scroll-reveal');
                     revealElements.forEach((el) => revealObserver.observe(el));
                 } else {
                     revealElements.forEach((el) => el.classList.add('is-visible'));
@@ -1163,7 +906,6 @@
                 const freeModalPanel = freeModal?.querySelector('[data-free-modal-panel]');
                 const openFreeModalButtons = document.querySelectorAll('[data-open-free-modal]');
                 const closeFreeModalButtons = document.querySelectorAll('[data-close-free-modal]');
-                const freeTestForm = document.querySelector('[data-free-test-form]');
 
                 if (freeModal && freeModalPanel) {
                     let closeTimer = null;
@@ -1199,7 +941,12 @@
                     };
 
                     openFreeModalButtons.forEach((btn) => {
-                        btn.addEventListener('click', openModal);
+                        btn.addEventListener('click', (event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            openModal();
+                            closeFreeModalButtons[0]?.focus();
+                        });
                     });
 
                     closeFreeModalButtons.forEach((btn) => {
@@ -1217,12 +964,6 @@
                             closeModal();
                         }
                     });
-
-                    if (freeTestForm) {
-                        freeTestForm.addEventListener('submit', (event) => {
-                            event.preventDefault();
-                        });
-                    }
                 }
                 const mobileToggle = document.querySelector('[data-mobile-menu-toggle]');
                 const mobileNav = document.getElementById('mobile-nav');

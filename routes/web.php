@@ -6,15 +6,17 @@ use App\Http\Controllers\Student\AttemptController;
 use App\Http\Controllers\Student\AttemptReviewController;
 use App\Http\Controllers\Student\CertificateController;
 use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\NotificationController;
 use App\Http\Controllers\Student\PackageController;
 use App\Http\Controllers\Student\ProfileController;
 use App\Http\Controllers\Student\VoucherRedemptionController;
 use App\Http\Middleware\EnsureWebLoginHasNotExpired;
+use App\Models\Package;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('welcome', ['packages' => Package::query()->availableInCatalog()->get()]);
 });
 
 Route::view('/api/documentation', 'api-documentation')->name('api.documentation');
@@ -48,6 +50,11 @@ Route::middleware('locale.id')->group(function () {
 
     Route::middleware(['auth:web', 'auth.session', EnsureWebLoginHasNotExpired::class, 'student'])->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('student.dashboard');
+
+        Route::post('/notifikasi/{notification}/buka', [NotificationController::class, 'open'])
+            ->name('student.notifications.open');
+        Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllAsRead'])
+            ->name('student.notifications.read-all');
 
         Route::get('/voucher', [VoucherRedemptionController::class, 'create'])->name('student.voucher.create');
         Route::post('/voucher', [VoucherRedemptionController::class, 'store'])

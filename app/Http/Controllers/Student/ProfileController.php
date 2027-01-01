@@ -25,10 +25,11 @@ class ProfileController extends Controller
             'current_password' => ['required', 'string', 'max:4096', 'current_password'],
             'password' => ['required', 'string', 'confirmed', 'different:current_password', Password::defaults(), new PasswordByteLength],
         ], [
-            'current_password.required' => 'Password saat ini wajib diisi.',
-            'current_password.current_password' => 'Password saat ini tidak sesuai.',
+            'current_password.required' => 'Password lama wajib diisi.',
+            'current_password.current_password' => 'Password lama yang dimasukkan tidak sesuai.',
             'password.required' => 'Password baru wajib diisi.',
             'password.confirmed' => 'Konfirmasi password baru tidak sesuai.',
+            'password.different' => 'Password baru harus berbeda dari password lama.',
         ]);
 
         $request->user()->update(['password' => $validated['password']]);
